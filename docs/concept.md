@@ -1,69 +1,71 @@
-# Concept: the queue is the process
+# Concept: plan once, then let a queue run it
 
-This project is a small implementation of the idea in Ian Johnson's [Your queue is your agentic SDLC](https://blog.tacoda.dev/your-queue-is-your-agentic-sdlc-2a89b2aa5332), using [nWave](https://nwave.ai) for the work inside each job. This page explains the idea in our own words. Read the article for the original argument.
+This project combines two ideas. The queue comes from Ian Johnson's [Your queue is your agentic SDLC](https://blog.tacoda.dev/your-queue-is-your-agentic-sdlc-2a89b2aa5332). The agents and the steps inside each ticket come from [nWave](https://nwave.ai). This page explains the result in our own words. Read the article for the original argument.
 
-## The problem with an agent in charge
+## The problem with an orchestrator
 
-A common way to deliver a feature with agents is to put one agent in charge. It splits the work, hands out the parts and combines the results.
+A common way to deliver a feature with agents is to put one agent in charge. It splits the work, hands out the parts, watches progress and combines the results.
 
 That agent coordinates by guessing. It can repeat finished work, stop too early, or report something as done when it is not. The same request can play out differently each time, and every coordination step costs tokens.
 
-## The alternative
+Only the first of its jobs, splitting the work, needs a model. The rest is ordinary scheduling.
 
-Deciding what runs next does not need a model. Build tools and CI systems have run work in dependency order for decades. So split the responsibilities:
+## Three stages
 
-| Question | Answered by |
-|---|---|
-| What should we build? | A person, in tickets |
-| What runs next? | The queue, from the declared dependencies |
-| How do we build this ticket? | A model, inside one job |
-| Is it done? | Recorded evidence, tests and a separate reviewer |
-| Does it ship? | A person |
+**1. Planner.** One session of nWave's product owner agent reads your description and your repository. It returns tickets as structured data: an id, a size, dependencies, a request, and steps a person can follow to verify it. It also lists what it had to assume. Then the session ends. It never sees the queue run.
 
-The model still makes mistakes inside a job. The gates around the job are there to stop those mistakes from landing.
+The script checks the plan before anything is built: ids are safe and new, there are not too many tickets, and each ticket depends only on earlier ones, so a cycle is impossible. An invalid plan goes back once with the reasons.
 
-## Two layers
+**2. Queue.** The script runs the tickets in dependency order. No model takes part in that choice. For each ticket, the script moves two kinds of session through a fixed loop:
 
-**The outer layer is `queue.sh`.** It is ordinary code. It picks a ticket, creates a worktree, starts sessions, checks the results and moves the ticket. You can read it to know exactly what will happen.
+```mermaid
+flowchart LR
+  build[Builder session] --> recorded{Work recorded<br/>and committed?}
+  recorded -->|yes| check{CHECK passes?}
+  check -->|yes| review[Reviewer session]
+  review --> ok{Accepted and<br/>handed off?}
+  ok -->|yes| land[Land on queue branch]
+  recorded -->|no| build
+  check -->|no| build
+  ok -->|no| build
+```
 
-**The inner layer is nWave's dynamic mode.** One session takes one ticket through nWave's steps: oracle (tests that state the promise, seen failing first), design, implementation, self-review and handoff. The size of the ticket decides which steps are due. The `nwstep` tool records each step and refuses incomplete records.
+The builder follows nWave's steps: tests that state the promise and are seen failing first, then design for larger tickets, implementation, self-review and handoff. nWave requires an independent review before the handoff. The builder cannot start other agents, so it stops there. The script starts the reviewer and gives its findings to the next builder session. Each ticket therefore needs at least two builder and two reviewer sessions.
 
-The outer layer does not trust the session's closing message. It reads the `nwstep` record, runs your check command itself and asks a separate session for a review.
+After too many rounds the ticket is blocked. Tickets that need it wait. The others continue.
 
-## Automatic approval does not mean no gates
+**3. Verification by a person.** You get one branch and one report. The report shows the planner's steps for checking each ticket, its assumptions, and whether the run is complete. You accept or reject the result as a whole.
 
-Approvals and gates are different things:
+## What replaces the approvals
+
+There are no approvals between your description and the result. The gates remain:
 
 - An **approval** asks a person whether to continue.
 - A **gate** tests whether the work meets a condition.
 
-This harness removes the approvals between steps and keeps the gates. When a gate refuses the work twice, the ticket stops and waits for a person.
+Gates catch work that is broken or incomplete. They do not catch a plan that misread you. Nobody approves the plan, so a wrong assumption is built before you see it. That is the main trade-off of this design. Three things limit it: a clear description, a small budget, and the list of assumptions at the top of the report. **Read that list first.**
 
 ## Where this differs from the article
 
 | Topic | Article | This project |
 |---|---|---|
-| Starting jobs | The author starts each job by hand | Starts every ready ticket automatically |
-| Checkpoints | Eight, each set to ask, hold or auto; all at ask for now | Automatic up to the `queue` branch |
+| Plan | An agent drafts it, a person details and reads it | An agent writes it, a script validates it |
+| Starting jobs | The author starts each job by hand | Every ready ticket starts automatically |
 | Parallel work | Independent jobs run side by side, one PR each | One ticket at a time |
 | Final merge | Never fully automatic | Always done by a person |
 | Queue engine | iii, with a state store and FIFO queues | Folders and git |
 
-The article warns that automatic starts should be earned through evidence. Treat this harness the same way: begin with small, low-risk tickets and read the results closely.
-
-nWave's own material also describes a person at every stage. Running dynamic mode unattended inside a queue is this project's choice, not nWave's recommendation.
+The article describes full automation as something to earn step by step, and its author has not switched it on. nWave's own material also describes a person at every stage. Running unattended from plan to result is this project's choice, not a recommendation from either. Build trust with small, low-risk work first.
 
 ## Why one ticket at a time
 
-Running tickets in series means each one starts from the accepted result of the one before it. There are no merge conflicts between tickets and no need to compare which files they touch. It is slower. Add parallel runs when waiting becomes the real problem, not before.
+Each ticket starts from the accepted result of the one before it. There are no merge conflicts between tickets, and the last ticket's check covers everything that landed. It is slower. Add parallel runs when waiting becomes the real problem, not before.
 
-## Writing good tickets
+## Writing a good description
 
-The queue only helps if the tickets are good. A good ticket:
+Nobody can answer the planner's questions, so say what matters:
 
-- describes one behaviour that someone can observe
-- is small enough to review in one sitting
-- names what must not change, if that matters
-- lists every ticket it truly depends on, and no others
-
-The session cannot ask you questions. Anything the ticket leaves open, it will decide for you and record.
+- who it is for and what they will be able to do
+- one or two concrete examples, with input and output
+- what must not change
+- what is out of scope

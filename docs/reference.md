@@ -1,31 +1,20 @@
 # Reference
 
-## Tickets
+## Commands
 
-A ticket is a Markdown file. Its file name, without `.md`, is its id. Use letters, digits, `-` and `_`, because the id also becomes a branch name.
-
-```markdown
-after: export-model user-auth
-
-Add GET /export. It returns the signed-in user's data as CSV.
-```
-
-- Line 1 is `after:` followed by the ids it depends on, separated by spaces. Leave the list empty if there are none.
-- The rest is the request.
-
-Tickets that are ready run in file name order. A ticket with a misspelled dependency, or one that is part of a cycle, never becomes ready and stays in `todo`.
-
-## Folders
-
-| Folder | Meaning |
+| Command | Effect |
 |---|---|
-| `.queue/todo` | Waiting |
-| `.queue/doing` | Running, or interrupted |
-| `.queue/done` | Accepted and landed on the `queue` branch |
-| `.queue/blocked` | Refused in every round; needs a person |
-| `.queue/logs` | One log per ticket |
+| `./queue.sh "<description>"` | Plan the description, then run the queue |
+| `./queue.sh` | Continue the current run without planning again |
 
-The script adds `.queue/` to `.git/info/exclude`, so git ignores it in your clone. Worktrees are created in `~/.cache/nwave/queue/<repo>/<id>`, and nWave records in `~/.cache/nwave/nwstep-runs/<repo>-<id>`. Two repositories with the same folder name would share these paths.
+| Exit code | Meaning |
+|---|---|
+| 0 | Every ticket landed |
+| 1 | The run is incomplete, or it could not start |
+| 2 | Nothing to continue and no description given |
+| 75 | The budget is spent |
+
+A new description is refused while an earlier run is unfinished, or while `queue` holds work that is not in `main`. This keeps one description on the branch at a time.
 
 ## Settings
 
@@ -33,59 +22,84 @@ Set these as environment variables.
 
 | Name | Default | Meaning |
 |---|---|---|
-| `CHECK` | required | Command that must succeed in the ticket's worktree |
-| `BUDGET` | `20` | Maximum US dollars for each Claude session |
-| `ROUNDS` | `2` | Attempts before a ticket is blocked |
-| `BASE` | `main` | Branch that `queue` is created from the first time |
-| `SCHEMA` | `dynamic-v12` | `nwstep` schema used for new tickets |
+| `CHECK` | required | Command that must succeed in each ticket's worktree |
+| `BUDGET` | `50` | US dollars for the whole run |
+| `SESSION_BUDGET` | `10` | US dollars for one session, or less when less is left |
+| `ROUNDS` | `4` | Builder turns before a ticket is blocked |
+| `MAX_TICKETS` | `8` | Largest plan that is accepted |
+| `CRAFTER` | `nw-software-crafter` | Builder agent. Use `nw-functional-software-crafter` for functional code |
+| `BASE` | `main` | Branch the work starts from |
+| `SCHEMA` | `dynamic-v12` | `nwstep` schema for new tickets |
+
+The script adds up the cost that each session reports. If a session reports none, it counts that session's full cap.
+
+## Plan rules
+
+The script refuses a plan unless:
+
+- it has between 1 and `MAX_TICKETS` tickets
+- each id uses lower-case letters, digits and hyphens, and was not used before
+- each ticket depends only on tickets listed before it
+
+The planner gets one more attempt with the reasons. If that fails too, nothing is built.
+
+Sizes are `S` and `M`, which set the nWave steps that are due. The planner must split anything larger.
 
 ## Gates
 
-The gates run in this order. The first refusal ends the round, and its reason goes to the next one.
+They run in this order after each builder session. The first refusal goes back to the builder.
 
-1. **Handoff.** `nwstep` has a recorded handoff, no step is stale, and the worktree has no uncommitted changes.
-2. **Check.** `CHECK` exits with 0.
-3. **Review.** A separate `nw-software-crafter-reviewer` session returns `accepted`. The script records the verdict with `nwstep`, which refuses it if the code changed since the review began.
+1. **Committed.** The worktree has no uncommitted changes.
+2. **Recorded.** `nwstep` has a record of the implementation step, which it accepts only with the evidence it asks for.
+3. **Check.** `CHECK` exits with 0.
+4. **Review.** A separate `nw-software-crafter-reviewer` session accepts the commit.
+5. **Handed off.** `nwstep` has a handoff and no stale step. The script then records the verdict. `nwstep` refuses it if the code changed during the review.
 
 Accepted work lands on `queue` as a fast-forward only.
 
+## Files
+
+| Path | Content |
+|---|---|
+| `.queue/REPORT.md` | What to verify and how to accept or reject it |
+| `.queue/plan.json` | The planner's answer |
+| `.queue/todo`, `doing`, `done`, `blocked` | One file per ticket; the folder is its state |
+| `.queue/logs/<id>.log` | Rounds, refusals and reviews of a ticket |
+| `.queue/archive` | Plans, reports and tickets of earlier runs |
+| `~/.cache/nwave/queue/<repo>/<id>` | Worktree of a ticket, on branch `q/<id>` |
+| `~/.cache/nwave/nwstep-runs/<repo>-<id>` | nWave record of a ticket |
+
+The script adds `.queue/` to `.git/info/exclude`, so git ignores it in your clone. Two repositories with the same folder name would share the paths under `~/.cache`.
+
 ## Recovery
 
-**A ticket is blocked.** Read `.queue/logs/<id>.log`. Then move the ticket back and run the queue again:
+**The budget is spent, or the run was interrupted.** Run `./queue.sh` again without a description, with a larger `BUDGET` if needed. `BUDGET` includes what the run has already cost.
+
+**A ticket is blocked.** Read its log. You can edit the ticket's request below the header lines. Then retry it:
 
 ```bash
-mv .queue/blocked/export-api.md .queue/todo/
+mv .queue/blocked/<id>.md .queue/todo/
 ```
 
-It continues in the same worktree with its earlier nWave record.
+If other tickets landed in the meantime, first run `git rebase queue` in the ticket's worktree. Otherwise it cannot land.
 
-**You want a clean start for a ticket.** This deletes the ticket's work:
+**Give up on an unfinished run.** This keeps the ticket branches, but takes the work off `queue`:
 
 ```bash
-git worktree remove --force ~/.cache/nwave/queue/<repo>/<id>
-git branch -D q/<id>
-rm -r ~/.cache/nwave/nwstep-runs/<repo>-<id>
+rm -f .queue/todo/*.md .queue/doing/*.md .queue/blocked/*.md
+git branch -f queue main
 ```
 
-**The run was interrupted.** Run the script again. Tickets in `doing` go first.
+**You accepted the work with a squash or rebase merge.** Git cannot see that `queue` is merged, so the next description is refused. Check that `main` contains everything you need, then run `git branch -f queue main`.
 
-**It says another runner holds the lock.** If you are sure no runner is active, remove the lock with `rmdir .queue/lock`.
-
-**A ticket passed every gate but was still blocked.** Other tickets probably landed on `queue` after this one started, so it can no longer fast-forward. In the ticket's worktree, run `git rebase queue`, move the ticket back to `todo` and run the queue again. Or start the ticket clean.
-
-**You merged `queue` into `main`.** The script does not update `queue` afterwards. Bring it level with `main` before you add tickets:
-
-```bash
-git fetch . main:queue
-```
-
-This works after a merge commit or fast-forward. After a squash or rebase merge git refuses it. In that case, check that `main` contains everything you need, then run `git branch -f queue main`.
+**It says another runner holds the lock.** If you are sure no runner is active, run `rmdir .queue/lock`.
 
 ## Limits
 
-- The complete flow has not been proven on real tickets. The automated tests replace `claude` and `nwstep` with fakes.
-- The script stops at nWave's handoff. It does not run nWave's separate EXAMINE step, which nWave makes due for large tickets.
+- The complete flow has not been proven with real sessions. The automated tests replace `claude` and `nwstep` with fakes.
+- Nobody checks the plan before it is built. Read the assumptions in the report.
+- nWave's separate EXAMINE step is not run. Your verification takes its place.
 - There is no time limit for a session or for `CHECK`. Only the budget stops a session.
 - Finished worktrees and `q/<id>` branches are kept. Remove them when you no longer need them.
-- The builder, the reviewer and the script run as the same user. The gates catch mistakes, not a hostile process.
-- Tickets are instructions to an agent with access to your machine. Only queue tickets you trust.
+- All sessions and the script run as the same user. The gates catch mistakes, not a hostile process.
+- Your description and your repository instruct agents that can act on your machine. Use only sources you trust.

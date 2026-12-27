@@ -1,12 +1,20 @@
 # queue-harness
 
-A small queue that runs coding agents through a delivery process without stopping for approval at every step.
+Describe what you want. A planner agent splits it into tickets, a queue builds them one by one, and you verify the result.
 
-You write small tickets and say which ones depend on which. A bash script runs them one at a time. For each ticket, an [nWave](https://nwave.ai) session does the work, your own tests check it, and a separate reviewer session judges it. Accepted work collects on a `queue` branch. You review that branch and merge it.
+```mermaid
+flowchart LR
+  you([Your description]) --> planner[Planner<br/>one agent session]
+  planner -->|tickets| queue[Queue<br/>plain code, no model]
+  queue --> result[One branch and<br/>one report]
+  result --> verify([You verify])
+```
 
-The idea comes from Ian Johnson's article [Your queue is your agentic SDLC](https://blog.tacoda.dev/your-queue-is-your-agentic-sdlc-2a89b2aa5332): let a queue decide what runs next, and use a model only inside each job. [docs/concept.md](docs/concept.md) explains the idea and where this project differs.
+No agent is in charge. Models write the plan, build tickets and review them. A bash script decides what runs next, what counts as done and when to stop.
 
-> **Status: experimental.** The tests cover the queue logic with fake `claude` and `nwstep` commands. The full flow has not yet been proven on real tickets. Start with one small ticket and a low budget.
+The agents and the delivery steps inside each ticket come from [nWave](https://nwave.ai). The queue idea comes from Ian Johnson's article [Your queue is your agentic SDLC](https://blog.tacoda.dev/your-queue-is-your-agentic-sdlc-2a89b2aa5332). [docs/concept.md](docs/concept.md) explains both and where this project differs.
+
+> **Status: experimental.** The tests cover the script with fake agent sessions. The full flow has not yet been proven with real ones. Start with something small and a low budget.
 
 ## What you need
 
@@ -19,66 +27,42 @@ The idea comes from Ian Johnson's article [Your queue is your agentic SDLC](http
 
 1. Copy `queue.sh` into the root of your repository.
 
-2. Write a ticket at `.queue/todo/export-api.md`. The first line lists its dependencies and can be empty:
-
-   ```markdown
-   after:
-
-   Add GET /export. It returns the signed-in user's data as CSV.
-   ```
-
-3. Run the queue from the repository root:
+2. Describe what you want:
 
    ```bash
-   CHECK="npm ci && npm test" BUDGET=5 ./queue.sh
+   CHECK="npm ci && npm test" BUDGET=20 ./queue.sh "Let users export their data as CSV"
    ```
 
+   For a longer description, use a file: `./queue.sh "$(cat examples/greeter.md)"`.
    `CHECK` runs in a fresh git worktree, so include the install step.
 
-4. Review the result and merge it yourself:
+3. When it finishes, open `.queue/REPORT.md`. It lists what to verify, what the planner assumed, and the commands to accept or reject the work.
 
-   ```bash
-   git diff main...queue
-   ```
+If a run stops early, continue it with the same command and no description.
 
-There is a two-ticket example in [examples/tickets](examples/tickets).
+## Who decides what
 
-## What happens to a ticket
-
-```mermaid
-flowchart LR
-  todo -->|dependencies done| build[nWave session builds it]
-  build --> gates{Handoff recorded?<br/>CHECK passes?<br/>Reviewer accepts?}
-  gates -->|yes| done[done: lands on queue branch]
-  gates -->|no, first round| build
-  gates -->|no, second round| blocked[blocked: waits for you]
-  done -.->|you merge| main
-```
-
-A blocked ticket also holds back every ticket that depends on it. Independent tickets keep running.
-
-## What is approved for you
-
-| Step | Who decides |
+| Decision | Made by |
 |---|---|
-| What to build, and in what order | You, in the tickets |
-| Design and implementation decisions | The nWave session, which records them |
-| Whether the work is finished | The script: recorded handoff, `CHECK`, reviewer verdict |
-| Landing on the local `queue` branch | Automatic |
-| Merging `queue` into `main` | You |
+| What you want | You |
+| Which tickets, in which order | Planner session, checked by the script |
+| What runs next | Script |
+| How to build a ticket | Builder session, which records its decisions |
+| Whether a ticket is done | Script: nWave record, `CHECK` and a separate reviewer session |
+| Whether the result is good | You |
 
-The script never pushes and never writes to `main`. Sessions are told not to push or merge either, but that is an instruction and not a technical block.
+Accepted tickets collect on a local `queue` branch. The script never pushes and never writes to `main`. Sessions are told not to push or merge either, but that is an instruction and not a technical block.
 
 ## Before you leave it running
 
-- **Cost.** `BUDGET` caps each session, not each ticket. With the defaults, a ticket can use four sessions of up to $20 each.
-- **Permissions.** Sessions use Claude Code's auto mode. Requests that would normally ask you are denied. This is not a sandbox: the builder and the reviewer run as your user.
+- **Cost.** `BUDGET` limits the whole run, $50 by default. The script stops when it is spent, and you can continue with a larger one. The real cost can end slightly above the limit, because a session can overshoot its own cap.
+- **Permissions.** Sessions use Claude Code's auto mode. Requests that would normally ask you are denied. This is not a sandbox: all sessions run as your user.
 - **Data.** nWave can send questions about your work to its remote Jev service, and allows this by default when a key is set. To refuse, commit `{"jev": "unauthorized"}` in `.nwave/config.json`.
 
 ## Documentation
 
-- [Concept](docs/concept.md): why a queue, and what is left to the model
-- [Reference](docs/reference.md): tickets, settings, gates, recovery and limits
+- [Concept](docs/concept.md): why a planner and a queue, and no orchestrator
+- [Reference](docs/reference.md): settings, plan rules, gates, recovery and limits
 
 ## Tests
 
