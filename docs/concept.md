@@ -16,23 +16,18 @@ Only the first of its jobs, splitting the work, needs a model. The rest is ordin
 
 The script checks the plan before anything is built: ids are safe and new, there are not too many tickets, and each ticket depends only on earlier ones, so a cycle is impossible. An invalid plan goes back once with the reasons.
 
-**2. Queue.** The script runs the tickets in dependency order. No model takes part in that choice. For each ticket, the script moves two kinds of session through a fixed loop:
+**2. Queue.** The script runs the tickets in dependency order. No model takes part in that choice. Each ticket gets one session:
 
 ```mermaid
 flowchart LR
-  build[Builder session] --> recorded{Work recorded<br/>and committed?}
-  recorded -->|yes| check{CHECK passes?}
-  check -->|yes| review[Reviewer session]
-  review --> ok{Accepted and<br/>handed off?}
-  ok -->|yes| land[Land on queue branch]
-  recorded -->|no| build
-  check -->|no| build
-  ok -->|no| build
+  build[nw-dynamic session<br/>on Haiku] --> done{Committed?<br/>Handoff recorded?<br/>CHECK passes?}
+  done -->|yes| land[Land on queue branch]
+  done -->|no, with the reason| build
 ```
 
-The builder follows nWave's steps: tests that state the promise and are seen failing first, then design for larger tickets, implementation, self-review and handoff. nWave requires an independent review before the handoff. The builder cannot start other agents, so it stops there. The script starts the reviewer and gives its findings to the next builder session. Each ticket therefore needs at least two builder and two reviewer sessions.
+The session runs `/nw-dynamic auto`. It takes the ticket through nWave's steps: tests that state the promise and are seen failing first, then design for larger tickets, implementation, self-review and handoff. Inside the session, nWave starts an agent that does the work. So there is a small amount of coordination inside a ticket, but none between tickets.
 
-After too many rounds the ticket is blocked. Tickets that need it wait. The others continue.
+After three refused attempts the ticket is blocked. Tickets that need it wait. The others continue.
 
 **3. Verification by a person.** You get one branch and one report. The report shows the planner's steps for checking each ticket, its assumptions, and whether the run is complete. You accept or reject the result as a whole.
 
@@ -44,6 +39,10 @@ There are no approvals between your description and the result. The gates remain
 - A **gate** tests whether the work meets a condition.
 
 Gates catch work that is broken or incomplete. They do not catch a plan that misread you. Nobody approves the plan, so a wrong assumption is built before you see it. That is the main trade-off of this design. Three things limit it: a clear description, a small budget, and the list of assumptions at the top of the report. **Read that list first.**
+
+## Why one cheap session per ticket
+
+An earlier version used Opus and separate reviewer sessions, at least four sessions per ticket. It was careful, slow and expensive: about $23 to $37 per ticket for a small game. The [example](../examples/tiktaktoe) has the figures. The current version trades some of that scrutiny for speed and cost, and relies more on your check command and on your verification. For risky work, set `MODEL=opus` and review the branch closely.
 
 ## Where this differs from the article
 

@@ -1,0 +1,563 @@
+# nwstep summary
+
+kit: 3136d8ff64b46f92076ab9374de051a2a8db966dcdc5b460d9bec9bfa2edd282 commit: none
+
+## Request coverage
+
+- S1: Set up a new web project in this repository and make it show an empty 3D tic-tac-toe board.
+  - promises: P1, P4, P10
+  - tests P1: a new game starts with nine empty cells
+  - tests P4: the board is nine separated cells in a flat three by three grid
+  - tests P10: the page shows the status line X to move
+- S2: The repository is empty except for a .gitignore (containing `node_modules/` and `dist/`) and one initial commit, so you create everything.
+  - not-testable (challenge this): a statement of the starting point, not a behaviour anyone can observe.
+- S3: What to build:
+  - not-testable (challenge this): a heading that introduces the list below it, with no behaviour of its own.
+- S4: - An npm project at the repository root, named `tiktaktoe-3d`, private, using TypeScript in strict mode, Vite as the dev server/bundler, Vitest as the test runner, and three (Three.js) for 3D rendering.
+  - not-testable (challenge this): the toolchain itself is observed by the project check 'npm ci && npm run build && npm test', not by a case in the suite.
+- S5: Pick current stable versions.
+  - not-testable (challenge this): the chosen versions are recorded in the decisions and held by the committed lockfile.
+- S6: - Scripts in package.json: `dev` (Vite dev server), `build` (type-check then production build into dist/), `preview` (serve the built output), `test` (Vitest, single run, non-watch, exits with a status code).
+  - not-testable (challenge this): the four scripts are proved by running them, which the project check and the probe cases do.
+- S7: - An index.html entry point and a TypeScript entry module that renders, with Three.js in a WebGL canvas filling the browser window: a 3x3 tic-tac-toe board as nine clearly separated cells laid out as a flat grid in 3D space, seen from a tilted perspective camera so its depth is obvious, lit so the cells are readable, over a plain background.
+  - promises: P4, P6, P7, P11
+  - tests P4: the board is nine separated cells in a flat three by three grid
+  - tests P6: the opening view looks down on the board from a tilted angle
+  - tests P7: the board is lit from above over a plain background
+  - tests P11: the page gives the board a canvas of its own
+- S8: - Mouse-drag camera orbiting around the board plus scroll-wheel zoom, so a person can look at the board from different angles.
+  - promises: P8, P9
+  - tests P8: dragging the mouse across the canvas turns the view around the board
+  - tests P9: scrolling the wheel zooms the view in and out
+- S9: The board must stay fully visible at the default camera position.
+  - promises: P5
+  - tests P5: the whole board is inside the view at the opening camera position
+  - tests P5: the whole board stays in view for every usual window shape
+- S10: - A visible heading or status line in the page reading `X to move` (static text at this stage; later tickets make it live).
+  - promises: P10
+  - tests P10: the page shows the status line X to move
+- S11: - A pure game-rules module (no DOM, no Three.js imports) that owns the board state as an immutable 3x3 structure with empty cells and a current player, exposing at least a `createGame()` function.
+  - promises: P1, P2, P3, P12
+  - tests P1: a new game starts with nine empty cells
+  - tests P2: a new game gives the first turn to X
+  - tests P3: the cells of a new game refuse every attempt to overwrite them
+  - tests P12: every rules module pulls in neither the browser nor the 3D library
+- S12: Export it so later tickets extend it.
+  - promises: P1, P2, P3, P12
+  - tests P1: a new game starts with nine empty cells
+  - tests P2: a new game gives the first turn to X
+  - tests P3: the cells of a new game refuse every attempt to overwrite them
+  - tests P12: every rules module pulls in neither the browser nor the 3D library
+- S13: - At least one Vitest test file exercising that module's behaviour through its public API: a new game has nine empty cells and X to move.
+  - promises: P1, P2
+  - tests P1: a new game starts with nine empty cells
+  - tests P2: a new game gives the first turn to X
+- S14: Use factory functions for test data, no `let`/`beforeEach` shared mutable state.
+  - not-testable (challenge this): a rule about how the tests themselves are written; it is read in review, no case can fail for it.
+- S15: Constraints that must not change (now or in later tickets):
+  - not-testable (challenge this): a heading that introduces the constraints below it.
+- S16: - `npm ci && npm run build && npm test` must pass in a fresh checkout, with no network access beyond the npm registry and no interactive prompts.
+  - not-testable (challenge this): proved by the project check that runs the three commands end to end, outside the suite.
+- S17: This means package-lock.json MUST be committed, and must match package.json.
+  - not-testable (challenge this): the committed lockfile is proved by that same project check and by git status.
+- S18: - Keep `node_modules/` and `dist/` ignored in .gitignore; never commit either.
+  - not-testable (challenge this): the starting .gitignore already ignores both, so no case about it could fail before the change.
+- S19: Do not add package-lock.json or any source file to .gitignore.
+  - not-testable (challenge this): the same starting fact; what the ignore file must not hold is read in review.
+- S20: - TypeScript strict mode, no `any`, no unjustified type assertions, applied to test code as well.
+  - not-testable (challenge this): strict typing is proved by the type check inside 'npm run build', not by a case in the suite.
+- S21: - No backend, no network calls at runtime, no analytics, no telemetry.
+  - not-testable (challenge this): the absence of a backend or of telemetry is read from the dependencies and the built bundle.
+- S22: The built site must be a static bundle.
+  - not-testable (challenge this): the static bundle is proved by 'npm run build' and by the probe case that serves it.
+- S23: - Do not add a game AI, online play, persistence, sound, scoreboard, or i18n.
+  - not-testable (challenge this): an exclusion; nothing is built for it, so no case can fail for it.
+- S24: - Do not commit secrets, and do not modify any file outside this repository.
+  - not-testable (challenge this): a working rule about commits and about files outside the repository, checked in review.
+- S25: It is done when a person can confirm:
+  - not-testable (challenge this): a heading that introduces the acceptance list below it.
+- S26: - In a fresh clone of the repository run `npm ci`, then `npm run build`, then `npm test` — all three finish successfully, and `npm test` exits by itself without waiting for input.
+  - not-testable (challenge this): proved by the project check that runs the three commands in a clean tree.
+- S27: - Run `npm run dev` and open the URL it prints (usually http://localhost:5173/) in a desktop browser.
+  - not-testable (challenge this): starting the dev server is proved by a probe case, not by the suite.
+- S28: - See a 3x3 tic-tac-toe board drawn in 3D, viewed at an angle so you can tell it has depth; all nine cells are empty and fully visible on screen.
+  - promises: P1, P4, P5, P6
+  - tests P1: a new game starts with nine empty cells
+  - tests P4: the board is nine separated cells in a flat three by three grid
+  - tests P5: the whole board is inside the view at the opening camera position
+  - tests P5: the whole board stays in view for every usual window shape
+  - tests P6: the opening view looks down on the board from a tilted angle
+- S29: - Drag with the mouse on the canvas: the view orbits around the board.
+  - promises: P8
+  - tests P8: dragging the mouse across the canvas turns the view around the board
+- S30: Scroll the wheel: the view zooms in and out.
+  - promises: P9
+  - tests P9: scrolling the wheel zooms the view in and out
+- S31: - See the text `X to move` on the page.
+  - promises: P10
+  - tests P10: the page shows the status line X to move
+- S32: - Check that the repository contains a committed package-lock.json, and that `git status` is clean after the build (no node_modules/ or dist/ shown as untracked changes).
+  - not-testable (challenge this): a fact of the git working tree after the build; it is proved by 'git status', not by the suite.
+
+## Edge matrix
+
+- I1.empty: createGame is called with no argument => the same new game every time: 9 empty cells and X to move | self-probe: not probed | pre-feature not probed
+- I1.unknown: a caller writes an unknown value into a cell => the write is refused and the cell stays empty | self-probe: not probed | pre-feature not probed
+- I1.malformed: n/a (challenge this): createGame takes no input, so there is nothing to malform
+- I1.dependency-gone: a later change brings the 3D library, a browser name or a file outside src/game into the rules => the case over the whole src/game module graph fails and names the module | self-probe: not probed | pre-feature not probed
+- I1.repeated: createGame is called twice => 2 separate games, neither sharing a cell with the other | self-probe: not probed | pre-feature not probed
+- I1.concurrent: n/a (challenge this): the module keeps no shared state; every call returns its own frozen value
+- I1.crash: n/a (challenge this): the module writes nothing, so an interrupted call leaves nothing behind
+- I2.empty: createBoard is called with no argument => a board of exactly 9 cells, never fewer | self-probe: not probed | pre-feature not probed
+- I2.unknown: n/a (challenge this): the builder takes no caller value that could be unknown
+- I2.malformed: n/a (challenge this): the builder takes no input, so there is nothing to malform
+- I2.dependency-gone: the 3D library is missing => the type check and the build stop before anything is shipped | self-probe: not probed | pre-feature not probed
+- I2.repeated: createBoard is called twice => 2 separate boards, sharing no mesh | self-probe: not probed | pre-feature not probed
+- I2.concurrent: n/a (challenge this): building a board touches no shared state
+- I2.crash: n/a (challenge this): building a board writes no file and keeps nothing to recover
+- I3.empty: a wheel roll of 0 units => the view stays where it was | self-probe: not probed | pre-feature not probed
+- I3.unknown: n/a (challenge this): only the mouse drag and the wheel are promised; other devices keep the behaviour the library gives them
+- I3.malformed: a window of aspect 0.5 up to 3 => the whole board is still inside the view | self-probe: not probed | pre-feature not probed
+- I3.dependency-gone: the browser gives no WebGL context => the renderer refuses with a message naming WebGL, the board and what to do next | self-probe: not probed | pre-feature not probed
+- I3.repeated: 2 drags one after the other => the view keeps turning and stays the same distance from the board | self-probe: not probed | pre-feature not probed
+- I3.concurrent: n/a (challenge this): the browser delivers pointer and wheel events one after another on one thread
+- I3.crash: n/a (challenge this): the view keeps nothing; a reloaded page builds it again from the same 9 cells
+- I4.empty: the page before its entry module has run => the status line and the 1 canvas are already there | self-probe: not probed | pre-feature not probed
+- I4.unknown: n/a (challenge this): the page takes no input other than the mouse on the canvas
+- I4.malformed: n/a (challenge this): the page is a static file; there is no input document to malform
+- I4.dependency-gone: the entry module fails to load => the status line stays readable and the canvas stays empty | self-probe: not probed | pre-feature not probed
+- I4.repeated: the page is reloaded => the same empty board of 9 cells and the same status line | self-probe: not probed | pre-feature not probed
+- I4.concurrent: n/a (challenge this): each tab builds its own page and shares no state with another
+- I4.crash: n/a (challenge this): nothing is stored, so an interrupted page leaves nothing to recover
+
+## Definition of done
+
+- SC1 (P1): not-held (no held self-probe case)
+  - GIVEN a player who has just opened the page with 1 new game
+  - WHEN the game is created
+  - THEN all 9 cells of the 3x3 board are empty
+  - test: a new game starts with nine empty cells
+- SC2 (P2): not-held (no held self-probe case)
+  - GIVEN a game created for 2 players
+  - WHEN the game is created
+  - THEN the player to move is 'X'
+  - test: a new game gives the first turn to X
+- SC3 (P3): not-held (no held self-probe case)
+  - GIVEN a new game with 9 empty cells
+  - WHEN a caller writes a mark into any of the 9 cells
+  - THEN the write is refused and the cell is still empty
+  - test: the cells of a new game refuse every attempt to overwrite them
+- SC4 (P4): not-held (no held self-probe case)
+  - GIVEN the board drawn in 3D space
+  - WHEN a person looks at it
+  - THEN 9 cells stand in a flat 3 by 3 grid with a gap of at least 0.1 between them
+  - test: the board is nine separated cells in a flat three by three grid
+- SC5 (P5): not-held (no held self-probe case)
+  - GIVEN a window shaped between 1:2 and 3:1
+  - WHEN the page opens at the default camera position
+  - THEN all 8 corners of the board are inside the view
+  - test: the whole board stays in view for every usual window shape
+- SC6 (P6): not-held (no held self-probe case)
+  - GIVEN the page just opened with 1 board
+  - WHEN a person looks at the screen
+  - THEN the board is seen from above at an angle between 20 and 70 degrees
+  - test: the opening view looks down on the board from a tilted angle
+- SC7 (P7): not-held (no held self-probe case)
+  - GIVEN the board drawn over 1 plain background colour
+  - WHEN the page opens
+  - THEN at least 1 light shines on the 9 cells and none of the lights is dark
+  - test: the board is lit from above over a plain background
+- SC8 (P8): not-held (no held self-probe case)
+  - GIVEN the board seen from the opening position at a distance of 10 units
+  - WHEN a person drags the mouse 200 pixels across the canvas
+  - THEN the view has turned around the board and is still 10 units from it
+  - test: dragging the mouse across the canvas turns the view around the board
+- SC9 (P9): not-held (no held self-probe case)
+  - GIVEN the board seen from the opening position, 10 units away
+  - WHEN a person scrolls the wheel back by 240 units
+  - THEN the view is nearer the board than the 10 units it was, and scrolling forward takes it away again
+  - test: scrolling the wheel zooms the view in and out
+- SC10 (P10): not-held (no held self-probe case)
+  - GIVEN the page as the browser loads its 1 index.html
+  - WHEN a person reads the page
+  - THEN exactly 1 line of text reads 'X to move'
+  - test: the page shows the status line X to move
+- SC11 (P11): not-held (no held self-probe case)
+  - GIVEN the page the browser loads, holding 1 board
+  - WHEN the page opens
+  - THEN it holds exactly 1 canvas for the board
+  - test: the page gives the board a canvas of its own
+- SC12 (P12): not-held (no held self-probe case)
+  - GIVEN the 1 TypeScript module under src/game the rules are written in
+  - WHEN every import of every module under src/game is read
+  - THEN not 1 of them names the 3D library, a browser name or any file outside src/game
+  - test: every rules module pulls in neither the browser nor the 3D library
+
+## Questions for the owner
+
+- none
+
+## Observed side effects (git, BASE to HEAD)
+
+- M .gitignore (+1 -0 lines)
+- A docs/empty-3d-board/DECISIONS.md (+22 -0 lines)
+- A docs/empty-3d-board/SUMMARY.md (+477 -0 lines)
+- A docs/empty-3d-board/TEST-COST.md (+38 -0 lines)
+- A docs/empty-3d-board/TRACE.md (+13 -0 lines)
+- A index.html (+37 -0 lines)
+- A package-lock.json (+2036 -0 lines)
+- A package.json (+25 -0 lines)
+- A src/game/game.ts (+25 -0 lines)
+- A src/main.ts (+43 -0 lines)
+- A src/scene/board-camera.ts (+43 -0 lines)
+- A src/scene/board-controls.ts (+21 -0 lines)
+- A src/scene/board-renderer.ts (+25 -0 lines)
+- A src/scene/board-scene.ts (+15 -0 lines)
+- A src/scene/board.ts (+54 -0 lines)
+- A tests/board-view.test.ts (+160 -0 lines)
+- A tests/camera-controls.test.ts (+53 -0 lines)
+- A tests/game-rules-are-pure.test.ts (+62 -0 lines)
+- A tests/new-game.test.ts (+59 -0 lines)
+- A tests/page.test.ts (+30 -0 lines)
+- A tests/support/browser.ts (+69 -0 lines)
+- A tests/support/library.ts (+12 -0 lines)
+- A tests/webgl-canvas.test.ts (+26 -0 lines)
+- A tsconfig.json (+21 -0 lines)
+
+## Commits (git log, BASE to HEAD)
+
+- d8fbb92 feat: show an empty 3D tic-tac-toe board
+- 29c9332 docs: record the design, the decisions and the test cost
+- eaec89d refactor: give the grid size, the angles and the cell material one owner
+- 1ac7a0f test: record the oracle revision that the review asked for
+
+## Review
+
+- candidate frozen: commit:29c9332b12c46db958bb01fcdd80f1700de7ea9e (recorded 2026-12-27T18:27:28+00:00)
+
+## 4. oracle: Frame the work and write the oracle (revision 2)
+
+- **request**:
+  - ~/.cache/nwave/nwstep-runs/tiktaktoe-t1/request.md
+- **promises**:
+  - P1: A person opening the page sees a new game whose nine cells are all empty.
+  - P2: A new game gives the first turn to X.
+  - P3: A game, once created, cannot be changed by anyone holding it.
+  - P4: The board stands in 3D space as nine clearly separated cells in a flat three by three grid.
+  - P5: The whole board is inside the view at the opening camera position, whatever the shape of the window.
+  - P6: The opening view looks at the board from a tilted angle, so its depth is visible.
+  - P7: The cells are lit over a plain background, so a person can read them.
+  - P8: Dragging the mouse across the canvas turns the view around the board.
+  - P9: Scrolling the wheel moves the view closer to the board and away from it.
+  - P10: The page shows the status line 'X to move'.
+  - P11: The page gives the board a canvas of its own.
+  - P12: The game rules module brings in neither the browser nor the 3D library, however later tickets extend it.
+- **sentence_map**:
+  - S1 => P1,P4,P10
+  - S2 => not-testable: a statement of the starting point, not a behaviour anyone can observe.
+  - S3 => not-testable: a heading that introduces the list below it, with no behaviour of its own.
+  - S4 => not-testable: the toolchain itself is observed by the project check 'npm ci && npm run build && npm test', not by a case in the suite.
+  - S5 => not-testable: the chosen versions are recorded in the decisions and held by the committed lockfile.
+  - S6 => not-testable: the four scripts are proved by running them, which the project check and the probe cases do.
+  - S7 => P4,P6,P7,P11
+  - S8 => P8,P9
+  - S9 => P5
+  - S10 => P10
+  - S11 => P1,P2,P3,P12
+  - S12 => P1,P2,P3,P12
+  - S13 => P1,P2
+  - S14 => not-testable: a rule about how the tests themselves are written; it is read in review, no case can fail for it.
+  - S15 => not-testable: a heading that introduces the constraints below it.
+  - S16 => not-testable: proved by the project check that runs the three commands end to end, outside the suite.
+  - S17 => not-testable: the committed lockfile is proved by that same project check and by git status.
+  - S18 => not-testable: the starting .gitignore already ignores both, so no case about it could fail before the change.
+  - S19 => not-testable: the same starting fact; what the ignore file must not hold is read in review.
+  - S20 => not-testable: strict typing is proved by the type check inside 'npm run build', not by a case in the suite.
+  - S21 => not-testable: the absence of a backend or of telemetry is read from the dependencies and the built bundle.
+  - S22 => not-testable: the static bundle is proved by 'npm run build' and by the probe case that serves it.
+  - S23 => not-testable: an exclusion; nothing is built for it, so no case can fail for it.
+  - S24 => not-testable: a working rule about commits and about files outside the repository, checked in review.
+  - S25 => not-testable: a heading that introduces the acceptance list below it.
+  - S26 => not-testable: proved by the project check that runs the three commands in a clean tree.
+  - S27 => not-testable: starting the dev server is proved by a probe case, not by the suite.
+  - S28 => P1,P4,P5,P6
+  - S29 => P8
+  - S30 => P9
+  - S31 => P10
+  - S32 => not-testable: a fact of the git working tree after the build; it is proved by 'git status', not by the suite.
+- **scenarios**:
+  - SC1 | P1 | GIVEN a player who has just opened the page with 1 new game | WHEN the game is created | THEN all 9 cells of the 3x3 board are empty
+  - SC2 | P2 | GIVEN a game created for 2 players | WHEN the game is created | THEN the player to move is 'X'
+  - SC3 | P3 | GIVEN a new game with 9 empty cells | WHEN a caller writes a mark into any of the 9 cells | THEN the write is refused and the cell is still empty
+  - SC4 | P4 | GIVEN the board drawn in 3D space | WHEN a person looks at it | THEN 9 cells stand in a flat 3 by 3 grid with a gap of at least 0.1 between them
+  - SC5 | P5 | GIVEN a window shaped between 1:2 and 3:1 | WHEN the page opens at the default camera position | THEN all 8 corners of the board are inside the view
+  - SC6 | P6 | GIVEN the page just opened with 1 board | WHEN a person looks at the screen | THEN the board is seen from above at an angle between 20 and 70 degrees
+  - SC7 | P7 | GIVEN the board drawn over 1 plain background colour | WHEN the page opens | THEN at least 1 light shines on the 9 cells and none of the lights is dark
+  - SC8 | P8 | GIVEN the board seen from the opening position at a distance of 10 units | WHEN a person drags the mouse 200 pixels across the canvas | THEN the view has turned around the board and is still 10 units from it
+  - SC9 | P9 | GIVEN the board seen from the opening position, 10 units away | WHEN a person scrolls the wheel back by 240 units | THEN the view is nearer the board than the 10 units it was, and scrolling forward takes it away again
+  - SC10 | P10 | GIVEN the page as the browser loads its 1 index.html | WHEN a person reads the page | THEN exactly 1 line of text reads 'X to move'
+  - SC11 | P11 | GIVEN the page the browser loads, holding 1 board | WHEN the page opens | THEN it holds exactly 1 canvas for the board
+  - SC12 | P12 | GIVEN the 1 TypeScript module under src/game the rules are written in | WHEN every import of every module under src/game is read | THEN not 1 of them names the 3D library, a browser name or any file outside src/game
+- **conflicts**:
+  - S1 | NONE | read the whole repository at BASE: one commit and a .gitignore, no web project and no board, so nothing can contradict it
+  - S2 | NONE | checked git log and the tree at BASE: one commit '80ad5ce chore: start empty project' and a .gitignore of 2 lines
+  - S3 | NONE | a heading; checked that the repository holds no build list or manifest it could contradict
+  - S4 | NONE | no package.json, no tsconfig and no node_modules exist at BASE, so no existing choice of tools is overruled
+  - S5 | NONE | no version of any package is pinned anywhere at BASE, so no pinned version is contradicted
+  - S6 | NONE | there are no scripts at BASE, so none of the four names takes a name that already means something else
+  - S7 | NONE | no index.html and no source file exist at BASE, so no entry point is replaced or widened
+  - S8 | NONE | no camera, control or input handling exists at BASE, so no existing interaction is changed
+  - S9 | NONE | no camera position exists at BASE to contradict the demand that the board stays fully visible
+  - S10 | NONE | no page text exists at BASE, so the status line takes no wording that already means something else
+  - S11 | NONE | no game rules module exists at BASE, so createGame takes no name that is already used
+  - S12 | NONE | nothing is exported at BASE, so the export adds to an empty public surface
+  - S13 | NONE | no test and no test runner exist at BASE, so no existing suite is broken or renamed
+  - S14 | NONE | there is no test style at BASE to follow or to break; the repository guidelines ask for factories
+  - S15 | NONE | a heading; checked that the repository states no constraint of its own at BASE
+  - S16 | NONE | no install, build or test command exists at BASE; the three commands are new and nothing competes with them
+  - S17 | NONE | there is no package-lock.json at BASE, so committing one replaces nothing
+  - S18 | NONE | read .gitignore at BASE: it holds exactly 'node_modules/' and 'dist/', which this change keeps
+  - S19 | NONE | read .gitignore at BASE: it names neither package-lock.json nor any source path, and the change adds only 'reports/'
+  - S20 | NONE | no TypeScript configuration exists at BASE, so strict mode loosens no setting that is already in force
+  - S21 | NONE | no runtime code and no dependency exist at BASE, so nothing already calls the network
+  - S22 | NONE | nothing is built at BASE, so the static bundle replaces no server-rendered output
+  - S23 | NONE | none of the excluded features exists at BASE, so excluding them removes nothing a person has
+  - S24 | NONE | checked that the tree at BASE holds no secret and that the work stays inside this worktree
+  - S25 | NONE | a heading; checked that the repository names no acceptance list of its own
+  - S26 | NONE | a fresh clone at BASE has nothing to install, build or test, so the three commands contradict nothing
+  - S27 | NONE | no dev server exists at BASE, so the port and the URL are taken from nothing
+  - S28 | NONE | no board is drawn at BASE, so the described view replaces no existing one
+  - S29 | NONE | no mouse handling exists at BASE, so dragging takes no gesture that already does something
+  - S30 | NONE | no wheel handling exists at BASE, so scrolling takes no gesture that already does something
+  - S31 | NONE | no page text exists at BASE, so this text is added and none is replaced
+  - S32 | NONE | git status at BASE is clean, and the change keeps it clean by ignoring node_modules, dist and reports
+- **decisions**:
+  - DEC1: the status line 'X to move' is literal text in index.html, because S10 asks for static text at this stage; the rules module stays free of the DOM.
+  - DEC2: versions are the stable ones the registry names today: three 0.188.0, vite 8.4.6, vitest 5.1.2, typescript 7.1.2, jsdom 31.3.0, fast-check 5.0.1.
+  - DEC3: the RED run uses the installed packages of the candidate tree through a symlink, because the pre-feature tree has no manifest; copying the manifest there would carry the change's own production files into it.
+  - DEC4: '.gitignore' gains 'reports/' for the JUnit report the runs write, so git status stays clean; it is neither the lockfile nor a source file, which S19 forbids.
+  - DEC5: the code is written in functional TypeScript, immutable data with pure functions, because the repository has no sibling code and its own guidelines name that style.
+  - DEC6: no formal model (Quint or TLA+) is written: the work has one pure value, one camera and no protocol, concurrency or crash behaviour for a model to pay for.
+  - DEC7: the orbit and zoom promises are observed through jsdom on the controls module; real WebGL drawing and real browser input stay unproven and are named as a limit.
+  - DEC8: fast-check is added as the generator for the two laws, since the repository had no property tool.
+  - DEC9: Jev was asked for the status-line source, the strength of the jsdom evidence and the RED harness; the client exited 3 (TYPESAFE_API_KEY not set), so these three decisions were taken locally.
+  - DEC10: a refusal with a readable message is added for a browser without WebGL, the one failure this page can meet; it is recorded as MSG1.
+  - DEC11: the browser is built once per test file: tests/support/browser.ts builds 1 jsdom window when the file is imported and hands out every document, canvas and event from it, so no case pays for building a browser. Vitest's own jsdom environment was tried first and dropped: in it Vite resolves the dynamic imports of the production modules while the file is transformed, so on the pre-feature tree the cases of that file do not run at all and no RED can be seen.
+  - DEC12: the 3D library is loaded, and 1 throwaway orbit control built on a canvas of its own, in the named fixture tests/support/library.ts when the file is imported, so each case measures the behaviour it exercises; no assertion changes and the 2 orbit cases still fail when turning or zooming is switched off, which was probed.
+  - DEC13: fast-check is brought in as a namespace, 'import * as fc', because its default export resolves to undefined under this ESM and TypeScript configuration; this replaces the default import the first oracle record declared and is the first finding of the review.
+  - DEC14: the jsdom notice 'Not implemented: HTMLCanvasElement getContext' stays visible on the default console instead of being swallowed by a VirtualConsole, because it is the very condition the WebGL refusal case exercises; the unrecorded VirtualConsole change of the first candidate is dropped.
+  - DEC15: the opening page is read from the file system through import.meta.url, which is a file URL under the node environment; a Vite '?raw' import was tried and dropped for the same reason as DEC11.
+  - DEC16: a structural case over the whole src/game module graph proves the rules stay free of the browser and the 3D library, because no behavioural case can observe an import; it is the architectural-test obligation design INV3 declares, and it reads the module graph, not a fixed list of files.
+  - DEC17: Jev was asked the 3 open choices of this revision, whether the collection-time fixture keeps the cases honest, whether the structural case belongs to the oracle, and which module owns the grid size; the client exited 3 because TYPESAFE_API_KEY is not set, so all 3 were decided locally.
+- **mapping**:
+  - P1 => a new game starts with nine empty cells
+  - P2 => a new game gives the first turn to X
+  - P3 => the cells of a new game refuse every attempt to overwrite them
+  - P4 => the board is nine separated cells in a flat three by three grid
+  - P5 => the whole board is inside the view at the opening camera position
+  - P5 => the whole board stays in view for every usual window shape
+  - P6 => the opening view looks down on the board from a tilted angle
+  - P7 => the board is lit from above over a plain background
+  - P8 => dragging the mouse across the canvas turns the view around the board
+  - P9 => scrolling the wheel zooms the view in and out
+  - P10 => the page shows the status line X to move
+  - P11 => the page gives the board a canvas of its own
+  - P12 => every rules module pulls in neither the browser nor the 3D library
+- **covers_scenarios**:
+  - SC1 => a new game starts with nine empty cells
+  - SC2 => a new game gives the first turn to X
+  - SC3 => the cells of a new game refuse every attempt to overwrite them
+  - SC4 => the board is nine separated cells in a flat three by three grid
+  - SC5 => the whole board stays in view for every usual window shape
+  - SC6 => the opening view looks down on the board from a tilted angle
+  - SC7 => the board is lit from above over a plain background
+  - SC8 => dragging the mouse across the canvas turns the view around the board
+  - SC9 => scrolling the wheel zooms the view in and out
+  - SC10 => the page shows the status line X to move
+  - SC11 => the page gives the board a canvas of its own
+  - SC12 => every rules module pulls in neither the browser nor the 3D library
+- **predictions**:
+  - C1 => base differs
+  - C2 => base differs
+  - C3 => base differs
+- **interfaces**:
+  - I1: the game rules module's public API, createGame in src/game/game.ts
+  - I2: the board in 3D space, createBoard and createBoardScene in src/scene
+  - I3: the view a person moves, createBoardCamera, createBoardControls and createBoardRenderer in src/scene
+  - I4: the page the browser loads, index.html with its entry module src/main.ts
+- **matrix**:
+  - I1.empty => createGame is called with no argument => the same new game every time: 9 empty cells and X to move
+  - I1.unknown => a caller writes an unknown value into a cell => the write is refused and the cell stays empty
+  - I1.malformed => n/a: createGame takes no input, so there is nothing to malform
+  - I1.dependency-gone => a later change brings the 3D library, a browser name or a file outside src/game into the rules => the case over the whole src/game module graph fails and names the module
+  - I1.repeated => createGame is called twice => 2 separate games, neither sharing a cell with the other
+  - I1.concurrent => n/a: the module keeps no shared state; every call returns its own frozen value
+  - I1.crash => n/a: the module writes nothing, so an interrupted call leaves nothing behind
+  - I2.empty => createBoard is called with no argument => a board of exactly 9 cells, never fewer
+  - I2.unknown => n/a: the builder takes no caller value that could be unknown
+  - I2.malformed => n/a: the builder takes no input, so there is nothing to malform
+  - I2.dependency-gone => the 3D library is missing => the type check and the build stop before anything is shipped
+  - I2.repeated => createBoard is called twice => 2 separate boards, sharing no mesh
+  - I2.concurrent => n/a: building a board touches no shared state
+  - I2.crash => n/a: building a board writes no file and keeps nothing to recover
+  - I3.empty => a wheel roll of 0 units => the view stays where it was
+  - I3.unknown => n/a: only the mouse drag and the wheel are promised; other devices keep the behaviour the library gives them
+  - I3.malformed => a window of aspect 0.5 up to 3 => the whole board is still inside the view
+  - I3.dependency-gone => the browser gives no WebGL context => the renderer refuses with a message naming WebGL, the board and what to do next
+  - I3.repeated => 2 drags one after the other => the view keeps turning and stays the same distance from the board
+  - I3.concurrent => n/a: the browser delivers pointer and wheel events one after another on one thread
+  - I3.crash => n/a: the view keeps nothing; a reloaded page builds it again from the same 9 cells
+  - I4.empty => the page before its entry module has run => the status line and the 1 canvas are already there
+  - I4.unknown => n/a: the page takes no input other than the mouse on the canvas
+  - I4.malformed => n/a: the page is a static file; there is no input document to malform
+  - I4.dependency-gone => the entry module fails to load => the status line stays readable and the canvas stays empty
+  - I4.repeated => the page is reloaded => the same empty board of 9 cells and the same status line
+  - I4.concurrent => n/a: each tab builds its own page and shares no state with another
+  - I4.crash => n/a: nothing is stored, so an interrupted page leaves nothing to recover
+- **laws**:
+  - LAW1 | At the opening camera position the whole board is inside the view for every window shape between 1:2 and 3:1 | generator=board_stays_in_view_for_every_window_shape | observation=all eight corners of the board's bounding box are inside the camera's frustum | mutant=a camera distance that ignores the window shape lets a narrow window cut the outer cells
+    - LAW1: could-not-verify: no tool can check, in any language, that the generator 'board_stays_in_view_for_every_window_shape' generates inputs; the law is recorded as stated, and the review judges it
+  - LAW2 | A new game refuses every write into any of its nine cells and into its current player | generator=new_game_cells_refuse_every_write | observation=the write returns false and the cell is still empty, whatever value is written | mutant=a board built without freezing accepts the write and the cell changes
+    - LAW2: could-not-verify: no tool can check, in any language, that the generator 'new_game_cells_refuse_every_write' generates inputs; the law is recorded as stated, and the review judges it
+- **messages**:
+  - MSG1 | a canvas whose browser gives no WebGL context | the 3D board cannot be drawn | the browser returned no WebGL context for the canvas | turn hardware acceleration on, or open the page in a browser that supports WebGL | test=browser_without_webgl_is_told_what_to_do
+- **tests**:
+  - tests/board-view.test.ts
+  - tests/camera-controls.test.ts
+  - tests/game-rules-are-pure.test.ts
+  - tests/new-game.test.ts
+  - tests/page.test.ts
+  - tests/webgl-canvas.test.ts
+  - tests/support/browser.ts
+  - tests/support/library.ts
+- **red**: `sh -c 'ln -sfn ~/.cache/nwave/queue/tiktaktoe/t1/node_modules node_modules && node_modules/.bin/vitest run --reporter=junit --outputFile=reports/junit.xml'` exited 1 in 0.567s
+  - failing on the pre-feature tree (13): New game > a new game starts with nine empty cells, New game > a new game gives the first turn to X, New game > the cells of a new game refuse every attempt to overwrite them, Board on screen > the board is nine separated cells in a flat three by three grid, Board on screen > the whole board is inside the view at the opening camera position, Board on screen > the whole board stays in view for every usual window shape, Board on screen > the opening view looks down on the board from a tilted angle, Board on screen > the board is lit from above over a plain background, Looking at the board > dragging the mouse across the canvas turns the view around the board, Looking at the board > scrolling the wheel zooms the view in and out, Opening page > the page shows the status line X to move, Opening page > the page gives the board a canvas of its own, Game rules on their own > every rules module pulls in neither the browser nor the 3D library
+  - tests (read from the run): 0 errors, 14 failures, 0 passed, 0 skipped, 14 tests in 0.04s
+  - slowest: 0.01s call New game > a new game starts with nine empty cells
+  - slowest: 0.01s call Board on screen > the board is nine separated cells in a flat three by three grid
+  - slowest: 0.00s call New game > the cells of a new game refuse every attempt to overwrite them
+  - slowest: 0.00s call Game rules on their own > every rules module pulls in neither the browser nor the 3D library
+  - slowest: 0.00s call Looking at the board > dragging the mouse across the canvas turns the view around the board
+  - slowest: 0.00s call A browser that cannot draw in 3D > a browser without WebGL gets a message naming what to do next
+  - slowest: 0.00s call New game > a new game gives the first turn to X
+  - slowest: 0.00s call Opening page > the page shows the status line X to move
+  - slowest: 0.00s call Board on screen > the whole board is inside the view at the opening camera position
+  - slowest: 0.00s call Board on screen > the board is lit from above over a plain background
+  ```text
+  JUNIT report written to ~/.cache/nwave/nwstep-runs/tiktaktoe-t1/red-tree/reports/junit.xml
+  ```
+- **red_bound**: 300
+- **results**:
+  - reports/junit.xml
+
+## 7. design: Find the owners and design the change (revision 3)
+
+- **owners**:
+  - the rules of a new game, nine empty cells and X to move => new: src/game/game.ts; the repository holds no code at BASE, so no owner exists
+  - the shape of the board in 3D space, nine separated cells on one plane => new: src/scene/board.ts, which owns the size and the spacing of a cell and reads how many cells there are from a new game
+  - the scene a person sees, lights and plain background => new: src/scene/board-scene.ts
+  - where the opening view stands, so the whole board is inside it => new: src/scene/board-camera.ts
+  - how a person turns and zooms the view => new: src/scene/board-controls.ts, which wires the library's OrbitControls to the canvas
+  - drawing into the canvas, and the refusal when the browser gives no WebGL context => new: src/scene/board-renderer.ts
+  - putting the page together and keeping the canvas the size of the window => new: src/main.ts
+  - the status line 'X to move' and the canvas the browser loads => new: index.html
+  - how many cells a row holds => src/game/game.ts: the rules own the 3x3 shape as a type, and the scene reads it from a new game instead of declaring it again
+  - the cost of the suite: every case under 10 ms, the 2 properties inside that at 50 runs for LAW2 and 40 runs for LAW1, and the whole feature under 0.5 s => new: tests/support/browser.ts owns the 1 jsdom window and tests/support/library.ts the 3D library, each built once per test file so no case carries them
+- **reuse_decision**: Nothing exists in the repository to reuse, so every owner is new. Outside it, three supplies the scene graph, the camera and OrbitControls, and Vite supplies the build, so no camera maths, no orbit handling and no bundling is written here. The nine cells, their spacing, the opening camera distance and the game value are ours, because they are the promises. fast-check and jsdom are used by the tests only.
+- **paradigm**: fp
+- **boundaries**:
+  - the browser page (index.html and the canvas) is the driving boundary; src/main.ts owns it and nothing below it touches the DOM
+  - the 3D library is a driven boundary; src/scene owns every call into three, and src/game never imports it
+  - the game rules are the pure core: no DOM, no three, no I/O, so the rules can be read and tested alone
+  - WebGL is a capability of the browser; src/scene/board-renderer.ts is the only place that asks for it and the only place that refuses
+  - the scene depends on the rules and never the other way round: src/scene/board.ts asks a new game how many cells to draw, and src/game imports nothing at all
+- **domain_types**:
+  - Player: the literal union 'X' | 'O', so no other mark can be written
+  - Cell: Player | null, where null is the empty cell and nothing else can stand there
+  - Row: a readonly tuple of exactly 3 Cells, so a row of another length cannot be built
+  - Board: a readonly tuple of exactly 3 Rows, so the 3x3 shape is the type, not a check
+  - Game: a readonly record of a Board and the current Player, returned frozen by createGame
+- **invariants**:
+  - INV1 | a game and every row of its board are frozen, so no caller can change a cell or the player after creation | witness=src/game/game.ts:createGame | bypass=none
+  - INV2 | the opening camera stands far enough for all eight corners of the board to be inside the view, for every window shape from 1:2 to 3:1 | witness=src/scene/board-camera.ts:createBoardCamera | bypass=a person who zooms in afterwards can leave the board, which the promise allows
+  - INV3 | the rules module imports neither the DOM nor three, however later tickets extend it | witness=src/game/game.ts:createGame | bypass=none; the architectural case tests/game-rules-are-pure.test.ts reads every module under src/game, not a fixed list of files
+- **prefactoring**: no
+- **prefactoring_reason**: There was no existing code to prepare when the feature was written: the repository held one commit and a .gitignore, so every file was new. The behaviour-preserving work of this revision came after green, not before it: commit eaec89d gives the grid size, the opening angles and the cell material one owner each, edits no test, and passes the same check as its parent.
+
+## 9. craft: Craft the change (revision 4)
+
+- **green**: `npm test -- --reporter=junit --outputFile=reports/junit.xml` exited 0 in 0.627s
+  - tests (read from the run): 0 errors, 0 failures, 14 passed, 0 skipped, 14 tests in 0.05s
+  - slowest: 0.01s call Opening page > the page shows the status line X to move
+  - slowest: 0.01s call New game > the cells of a new game refuse every attempt to overwrite them
+  - slowest: 0.01s call Board on screen > the whole board stays in view for every usual window shape
+  - slowest: 0.01s call Board on screen > the board is nine separated cells in a flat three by three grid
+  - slowest: 0.00s call Board on screen > the board is lit from above over a plain background
+  - slowest: 0.00s call New game > a new game starts with nine empty cells
+  - slowest: 0.00s call Looking at the board > dragging the mouse across the canvas turns the view around the board
+  - slowest: 0.00s call Game rules on their own > every rules module pulls in neither the browser nor the 3D library
+  - slowest: 0.00s call A browser that cannot draw in 3D > a browser without WebGL gets a message naming what to do next
+  - slowest: 0.00s call Board on screen > the whole board is inside the view at the opening camera position
+  ```text
+
+  > tiktaktoe-3d@0.1.0 test
+  > vitest run --reporter=junit --outputFile=reports/junit.xml
+
+  JUNIT report written to ~/.cache/nwave/queue/tiktaktoe/t1/reports/junit.xml
+  ```
+- **green_bound**: 300
+- **results**:
+  - reports/junit.xml
+- **scorecard**: `node_modules/.bin/tsc --noEmit` exited 0 in 0.085s
+- **scorecard_bound**: 300
+- **typesafe**: unavailable: the client exited 3, TYPESAFE_API_KEY is not set in this process; the 3 questions prepared for it, whether the collection-time fixture keeps the cases honest, whether the structural case belongs to the oracle, and which module owns the grid size, were decided locally and recorded as DEC11, DEC16 and the owners of the design
+
+## 10. selfreview: Self-review (revision 1)
+
+- **answers**:
+  - D1: pass - the code matches the design record: the rules are the pure core, src/scene owns every call into three, index.html owns the status line, and the new architectural case holds INV3 over the whole src/game module graph.
+  - D2: fixed:the grid size was declared twice, as COORDINATES in the scene and as the 3x3 tuple in the rules (review F6). src/scene/board.ts:41 now reads the shape from a new game and src/scene/board.ts:9 derives the radius from it, so the rules own that number alone.
+  - D3: pass - the dependency points inward only: src/scene imports src/game, src/game imports nothing, and tests/game-rules-are-pure.test.ts fails on any import that leaves src/game, which was probed with a bare 'three' import and with a relative escape to the scene.
+  - D4: fixed:the cell material was built nine times for nine identical cells (review F7); src/scene/board.ts:14 builds one material per board and src/scene/board.ts:21 takes it as a named option instead of a positional flag. Invalid states stay unrepresentable: src/game/game.ts:5 makes a row a readonly 3-tuple of Cell, so no row of another length and no mark but X, O or empty can be built.
+  - D5: fixed:the opening angles were written twice in radians beside the helper that converts them (review F5); src/scene/board-camera.ts:15 routes them through asRadians. Every unit stays one small pure function with one reason to change.
+  - D6: n/a:no pattern is used or needed; the change is a handful of pure functions and the 3D library's own scene graph, and adding a pattern for one caller would be the smell this dimension looks for.
+  - D7: pass - the ubiquitous language of the request is the language of the code: game, board, cell, player, X to move; the rules module is the only owner of what a new game is, and the scene asks it rather than deciding again.
+  - D8: pass - no infrastructure sits in the rules: src/game imports nothing, the browser and WebGL live in src/scene/board-renderer.ts and src/main.ts only, and the architectural case fails if that ever changes.
+  - D9: fixed:the three test files changed without provenance (review F1) are now part of oracle revision 2 and were seen RED on the pre-feature tree. Every case drives a public entry point: tests/game-rules-are-pure.test.ts:41 reads the shipped module graph, the others call createGame, createBoard, createBoardCamera, createBoardControls and createBoardRenderer, or the page the browser loads.
+  - D10: pass - every case is named as a sentence a person outside engineering reads: 'a new game starts with nine empty cells', 'dragging the mouse across the canvas turns the view around the board', 'every rules module pulls in neither the browser nor the 3D library'; no production symbol, no process id.
+  - D11: pass - the helpers state what they give, not how: aCanvasOnScreen, aMouseAction, aWheelRoll, pageOf, the3dLibraryIsLoaded, theLibraryIsReadyToOrbit; every case builds its own data through them and no case shares mutable state with another.
+  - D12: pass - the two design laws are generated properties, not tables: tests/new-game.test.ts:51 runs LAW2 over 50 generated writes of any value into any cell, and tests/board-view.test.ts:114 runs LAW1 over 40 generated window shapes between 1:2 and 3:1. Both numbers are now stated in the design record (review F3).
+  - D13: fixed:three cases were over the 10 ms budget (review F2). The jsdom window is built once per test file at tests/support/browser.ts:5 and the 3D library once at tests/support/library.ts:8, so no case carries them. Nine timed runs: every case median under 10 ms, slowest median 7.75 ms, slowest single observation 10.65 ms, suite median 0.051 s.
+  - D14: pass - no case repeats another's stimulus and assertion: the nine cells, the view at the opening position, the tilt, the light, the orbit, the zoom, the status line, the canvas, the refusal without WebGL and the purity of the rules are each observed once, and neither property repeats a finite example.
+  - D15: pass - the one refusal the page can meet states what, why and how with the remedy named: src/scene/board-renderer.ts:5 tells the reader the board cannot be drawn, that the canvas gave back no WebGL context, and to turn hardware acceleration on or use a browser that supports WebGL; the case asserts all three parts.
+  - D16: pass - no formal model is written and the reason stands in the record as DEC6: the work has one frozen value, one camera and no protocol, concurrency or crash behaviour for a model to pay for; nothing in this revision adds state or a protocol.
+  - D17: fixed:the documents claimed a budget the suite did not meet and said nothing about the test edits (review F1, F2, F3). They are generated again from the journal after this record, so the fixtures, the measured costs, the property run counts and the Jev outcome in them are the ones the tool ran.
+- **independent_review**:
+  - REV1 | reviewer=queue-reviewer | findings=Rejected commit 29c9332 with seven findings: F1 BLOCKER, three recorded-oracle test paths changed with no provenance, the fast-check namespace import, a VirtualConsole and support/browser.ts edited after the oracle record; F2 CRITICAL, three jsdom cases over the 10 ms budget at 64.57, 53.52 and 53.35 ms with no human derogation; F3 HIGH, the design record stated no per-test budget, no property run counts and no feature share; F4 HIGH, no executable case held the request's constraint that the rules module import no DOM and no Three.js; F5 MEDIUM, degrees converted inline beside asRadians; F6 MEDIUM advisory, the grid size decided twice; F7 LOW, nine identical materials for nine identical cells. The reviewer verified npm ci, npm run build and npm test green in a fresh checkout, ten caught mutants, no any and no type assertion, and recorded that Jev was unavailable to it. | resolution=All seven are corrected. F1: the test changes are recorded as oracle revision 2 and were seen RED on the pre-feature tree, all 14 mapped cases failing; the unrecorded VirtualConsole is dropped (DEC14). F2: the jsdom window and the 3D library are built once per test file, every case median is now under 10 ms over nine runs, slowest median 7.75 ms. F3: the design record now states the 10 ms case budget, 50 and 40 property runs and the 0.5 s feature share. F4: tests/game-rules-are-pure.test.ts reads every module under src/game and fails on any import that leaves it or on a browser name, probed with three mutants. F5 and F7: fixed in commit eaec89d. F6: the rules now own the grid size and the scene reads it. Two of the reviewer's remedies were tried and dropped with their reason recorded: Vitest's own jsdom environment and a Vite ?raw import both make Vite resolve the production imports at transform time, so the cases do not run at all on the pre-feature tree and no RED can be seen (DEC11, DEC15).
+
+## 11. handoff: Hand off (revision 1)
+
+- **summary** (sentences the diff backs):
+  - The page shows an empty 3D tic-tac-toe board: nine separated cells in a flat 3x3 grid, seen from a tilted camera that keeps the whole board in view, lit over a plain background, with the mouse turning the view around the board and the wheel zooming it, under the status line 'X to move'.
+  - A pure rules module owns the frozen 3x3 board and the first player and imports nothing at all.
+  - This revision answers an independent review that rejected the first candidate.
+  - Three cases were over the 10 ms budget because each built its own browser: the jsdom window is now built once per test file in tests/support/browser.ts and the 3D library once in tests/support/library.ts, so over nine timed runs every case has a median under 10 ms, the slowest 7.75 ms, and the suite takes 0.051 s.
+  - A new architectural case reads every module under src/game and fails when the rules bring in the browser, the 3D library or any file outside their own folder, which the request demands of later tickets too; it was probed with three mutants.
+  - One behaviour-preserving commit gives the grid size, the opening angles and the cell material one owner each, edits no test, and passes the same check as its parent.
+  - Two of the reviewer's own suggested remedies were tried and dropped, with the reason recorded as DEC11 and DEC15: under Vitest's jsdom environment, and with a Vite '?raw' import, Vite resolves the production imports while the test file is transformed, so on the pre-feature tree those files do not collect, their cases never run, and no RED can be seen.
+- **not_verified**:
+  - no real browser was opened: that WebGL actually draws the nine cells, that the canvas fills the window, and that a real mouse drag and a real wheel roll move the view are unproven; jsdom proves the camera, the controls and the page, not the picture.
+  - npm run dev was not started, so the URL it prints and the page it serves were not seen; the acceptance items that ask a person to look at the screen remain for that person.
+  - the costs were measured on this machine only, darwin 25.6.0 with node v24.9.0 and an idle load; the medians will differ elsewhere, and one single observation of the slowest case reached 10.65 ms.
+  - Jev answered none of the three questions this revision raised: the client exited 3 because TYPESAFE_API_KEY is not set, so the fixture decision, the ownership of the architectural case and the grid-size owner were decided locally.
+  - the suite was probed with eight deliberate mutants, which is not mutation testing: no mutation tool was run over the whole change.
+  - npm ci, npm run build and npm test were run in a fresh clone of commit 1ac7a0f, which carries every source and test file; the documents commit that follows it touches only docs/ and was not re-cloned.
+  - no formal model was written, so nothing is proved about state or protocol; the reason stands as DEC6 and the work has neither.
+- **pre-review receipt** (run by the tool when this record was written):
+  - candidate: commit 1ac7a0f199aafaffae12578109dffca836bc6465
+  - no checks declared
+
+## Not backed by the diff
+
+- Three test files had been changed after the oracle was recorded, with no provenance: those changes are now oracle revision 2, seen RED on the pre-feature tree with all 14 mapped cases failing, and the one edit that changed no outcome, a VirtualConsole that swallowed jsdom errors, is dropped.: a guarantee names no test of the change
+- The node environment with a module-scoped browser meets the budget and keeps the per-case RED.: a guarantee names no test of the change

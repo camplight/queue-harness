@@ -1,0 +1,498 @@
+# nwstep summary
+
+kit: 3136d8ff64b46f92076ab9374de051a2a8db966dcdc5b460d9bec9bfa2edd282 commit: none
+
+## Request coverage
+
+- S1: This repository holds a 3D tic-tac-toe web app (TypeScript, Vite, Vitest, Three.js).
+  - not-testable (challenge this): names the stack the repository is built with; it promises no outcome a person can observe.
+- S2: A person can already orbit/zoom the camera and click cells of a 3D 3x3 board to place alternating X and O marks, with a status line showing whose turn it is, backed by a pure game-rules module with Vitest tests.
+  - not-testable (challenge this): states behaviour already delivered, which the existing suite states; no new case can first fail for it.
+- S3: Read the existing code before changing it.
+  - not-testable (challenge this): an instruction to the implementer, not an outcome of the running program.
+- S4: Add the end of a game:
+  - not-testable (challenge this): a heading that opens the four bullets below it and carries no outcome of its own.
+- S5: - When a player gets three of their marks in a row — any row, any column, either diagonal — the game ends: the status line announces the winner (for example `X wins`), and the three winning marks or their cells are visually highlighted so the winning line is obvious from the default camera angle.
+  - promises: P1, P2
+  - tests P1: tests/the-end-of-a-game.test.ts::The end of a game > three marks across a row end the game and name the player who made them
+  - tests P2: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+- S6: - When all nine cells are filled with no three in a row, the game ends in a draw and the status line announces it (for example `Draw`).
+  - promises: P3
+  - tests P3: tests/the-end-of-a-game.test.ts::The end of a game > nine marks with no line of three end the game in a draw
+- S7: - Once the game has ended, further clicks on the board change nothing: no further marks are placed and the announcement stays.
+  - promises: P4
+  - tests P4: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > clicking an empty cell after the game has ended places nothing and leaves the announcement
+- S8: - Orbiting and zooming the camera must keep working after the game ends, so the result can be viewed from any angle.
+  - promises: P5
+  - tests P5: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the view still turns and zooms after the game has ended
+- S9: Put the outcome rules in the existing pure game-rules module (no DOM, no Three.js imports there), returning the outcome as part of the immutable game state.
+  - promises: P6
+  - tests P6: tests/the-end-of-a-game.test.ts::The end of a game > the outcome of a game that has ended refuses every attempt to overwrite it
+- S10: Keep data immutable.
+  - promises: P6
+  - tests P6: tests/the-end-of-a-game.test.ts::The end of a game > the outcome of a game that has ended refuses every attempt to overwrite it
+- S11: Add Vitest tests through the module's public API covering: a win in a row, a win in a column, a win on each diagonal, a full board with no line reported as a draw, a game still in progress reported as neither, and a move attempted after the game ended leaving the state unchanged.
+  - promises: P1, P3, P7, P8
+  - tests P1: tests/the-end-of-a-game.test.ts::The end of a game > three marks across a row end the game and name the player who made them
+  - tests P3: tests/the-end-of-a-game.test.ts::The end of a game > nine marks with no line of three end the game in a draw
+  - tests P7: tests/the-end-of-a-game.test.ts::The end of a game > a move asked of a game that has ended leaves the board and the turn as they were
+  - tests P8: tests/the-end-of-a-game.test.ts::The end of a game > a board with cells still open and no line of three has ended in neither
+- S12: Use factory functions for test data; no `let`/`beforeEach` shared mutable state.
+  - not-testable (challenge this): a rule about how the cases themselves are written, read in review, not observed by running them.
+- S13: What must not change:
+  - not-testable (challenge this): a heading that opens the constraints below it and carries no outcome of its own.
+- S14: - `npm ci && npm run build && npm test` must still pass in a fresh checkout, non-interactively, with a committed package-lock.json consistent with package.json.
+  - not-testable (challenge this): a standing gate command run against the committed tree, not a case that can first fail.
+- S15: - Script names and meanings (`dev`, `build`, `preview`, `test`) stay as they are; `test` stays a single non-watch run.
+  - not-testable (challenge this): the four script names are read from package.json by the gate command, not by a case that can first fail.
+- S16: - Existing tests must keep passing without being weakened or deleted; existing click-to-place, turn alternation, rejection of occupied cells, and camera controls must keep working while a game is in progress.
+  - not-testable (challenge this): the existing suite already states this behaviour and stays green; no new case can first fail for it.
+- S17: - `node_modules/` and `dist/` stay ignored and uncommitted.
+  - not-testable (challenge this): the ignored paths are read from .gitignore and git status, not from a case that can first fail.
+- S18: - TypeScript strict mode, no `any`, no unjustified type assertions, in tests too.
+  - not-testable (challenge this): the type rules are checked by tsc --noEmit in the build, not by a case that can first fail.
+- S19: - Do not add a restart control in this ticket (it is the next ticket), and do not add an AI opponent, online play, persistence, sound, a score across games or i18n.
+  - not-testable (challenge this): a list of what must not be added; it is checked by reading the change, not by running a case.
+- S20: No backend, no runtime network calls.
+  - not-testable (challenge this): a list of what must not be added; the absence of a backend is read from the change, not from a case.
+- S21: It is done when a person can confirm:
+  - not-testable (challenge this): a heading that opens the acceptance list below it and carries no outcome of its own.
+- S22: - In a fresh clone run `npm ci && npm run build && npm test` — all pass.
+  - not-testable (challenge this): a standing gate command run on a fresh clone, not a case that can first fail.
+- S23: - Run `npm run dev` and open the printed URL in a desktop browser.
+  - not-testable (challenge this): a manual step, starting the dev server and opening a browser, that no case performs.
+- S24: - Play X in the top-left, O in the middle-left, X in the top-middle, O in the centre, X in the top-right: the status line announces that X wins and the top row is highlighted.
+  - promises: P1, P2
+  - tests P1: tests/the-end-of-a-game.test.ts::The end of a game > three marks across a row end the game and name the player who made them
+  - tests P2: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+- S25: - Click any remaining empty cell: nothing is placed and the announcement stays.
+  - promises: P4
+  - tests P4: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > clicking an empty cell after the game has ended places nothing and leaves the announcement
+- S26: - Drag to orbit the view: the camera still moves and the highlighted winning line is visible from other angles.
+  - promises: P5
+  - tests P5: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the view still turns and zooms after the game has ended
+- S27: - Reload the page and play all nine cells so that no three in a row is made (for example X top-left, O centre, X top-right, O top-middle, X middle-left, O middle-right, X bottom-middle, O bottom-left, X bottom-right): the status line announces a draw.
+  - promises: P3
+  - tests P3: tests/the-end-of-a-game.test.ts::The end of a game > nine marks with no line of three end the game in a draw
+
+## Edge matrix
+
+- I1.empty: a move asked of a new game whose 9 cells are empty => the mark is placed and the game is still in progress | self-probe: not probed | pre-feature not probed
+- I1.unknown: a cell outside the grid, row 3 column 0 => no such cell can be addressed, so no such move can be built | self-probe: not probed | pre-feature not probed
+- I1.malformed: n/a (challenge this): a move takes a built cell position and a game value; no text or parsed input reaches it
+- I1.dependency-gone: n/a (challenge this): the rules module brings in only its own files, so it has no dependency that can be gone at run time
+- I1.repeated: the winning move asked a second time => refused with the game has already ended, and the game value is identical | self-probe: not probed | pre-feature not probed
+- I1.concurrent: n/a (challenge this): the rules are pure values called from one browser event at a time; there is no shared mutable state to race
+- I1.crash: n/a (challenge this): the rules write nothing; a stop between two moves loses the game in memory and the page opens a new one
+- I2.empty: createGame() called with no argument => 9 empty cells, X to move, the game in progress | self-probe: not probed | pre-feature not probed
+- I2.unknown: n/a (challenge this): createGame takes no input, so no unknown value can reach it
+- I2.malformed: n/a (challenge this): createGame takes no input, so there is nothing that can be malformed
+- I2.dependency-gone: n/a (challenge this): it brings in only its own files and has no run-time dependency to lose
+- I2.repeated: createGame() called twice => two equal values, neither sharing a cell the other can write | self-probe: not probed | pre-feature not probed
+- I2.concurrent: n/a (challenge this): pure construction with no shared state between callers
+- I2.crash: n/a (challenge this): nothing is written, so there is nothing to recover after a stop
+- I3.empty: the words for a new game of 9 empty cells => X to move | self-probe: not probed | pre-feature not probed
+- I3.unknown: n/a (challenge this): the words are chosen by the tagged end of the game, which has exactly 3 named cases the compiler checks
+- I3.malformed: n/a (challenge this): it takes a game value the rules built; no text is parsed
+- I3.dependency-gone: n/a (challenge this): it brings in only the game type and has no run-time dependency
+- I3.repeated: the words asked twice for the same finished game => the same sentence X wins both times | self-probe: not probed | pre-feature not probed
+- I3.concurrent: n/a (challenge this): a pure function of its argument with no state of its own
+- I3.crash: n/a (challenge this): it writes nothing, so there is nothing to recover
+- I4.empty: a click on the background away from the board, at 5,5 => nothing is placed and the words stay as they were | self-probe: not probed | pre-feature not probed
+- I4.unknown: a click that meets a mark standing on a cell => resolved to the cell that mark stands on and refused, 0 marks added | self-probe: not probed | pre-feature not probed
+- I4.malformed: a press of a button that is not the primary one => no gesture starts and 0 marks are placed | self-probe: not probed | pre-feature not probed
+- I4.dependency-gone: n/a (challenge this): the canvas and the 3D library load with the page; without a WebGL context the page shows its refusal and no click reaches the board
+- I4.repeated: a second click on the same cell after the game ended => the 5 marks still stand and the announcement stays | self-probe: not probed | pre-feature not probed
+- I4.concurrent: n/a (challenge this): the browser delivers pointer events to the one handler one at a time; no second thread touches the board
+- I4.crash: n/a (challenge this): a reload opens a new game in memory; nothing is kept that could be half written
+
+## Definition of done
+
+- SC1 (P1): not-held (no held self-probe case)
+  - GIVEN X on 0,0 and 0,1 with O on 1,0 and 1,1
+  - WHEN X is placed on the cell 0,2
+  - THEN the game is won by "X" and names the cells 0,0 0,1 0,2
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > three marks across a row end the game and name the player who made them
+- SC2 (P1): not-held (no held self-probe case)
+  - GIVEN X on 0,0 and 1,0 and 2,2 with O on 0,1 and 1,1
+  - WHEN O is placed on the cell 2,1
+  - THEN the game is won by "O" and names the cells 0,1 1,1 2,1
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > three marks down a column end the game and name the player who made them
+- SC3 (P1): not-held (no held self-probe case)
+  - GIVEN X on 0,0 and 1,1 with O on 0,1 and 0,2
+  - WHEN X is placed on the cell 2,2
+  - THEN the game is won by "X" and names the cells 0,0 1,1 2,2
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > three marks along the diagonal from the top left corner end the game
+- SC4 (P1): not-held (no held self-probe case)
+  - GIVEN X on 0,2 and 1,1 with O on 0,0 and 1,0
+  - WHEN X is placed on the cell 2,0
+  - THEN the game is won by "X" and names the cells 0,2 1,1 2,0
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > three marks along the diagonal from the top right corner end the game
+- SC5 (P3): not-held (no held self-probe case)
+  - GIVEN 8 marks that make no line, X on 0,0 0,2 1,0 2,1 and O on 0,1 1,1 1,2 2,0
+  - WHEN X is placed on the last open cell 2,2
+  - THEN the game has ended in a draw, with 9 marks and no winner
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > nine marks with no line of three end the game in a draw
+- SC6 (P8): not-held (no held self-probe case)
+  - GIVEN X on 0,0 and O on 1,1 with 7 cells still empty
+  - WHEN the game is asked how it ended
+  - THEN it answers "in progress", which is neither a winner nor a draw
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > a board with cells still open and no line of three has ended in neither
+- SC7 (P7): not-held (no held self-probe case)
+  - GIVEN the game X won across the top row with 5 marks
+  - WHEN a move is asked for the empty cell 2,2
+  - THEN it is refused with "the game has already ended" and the 5 marks and the turn are unchanged
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > a move asked of a game that has ended leaves the board and the turn as they were
+- SC8 (P6): not-held (no held self-probe case)
+  - GIVEN the game X won across the top row with 5 marks
+  - WHEN a write of "draw" into the end of that game is attempted
+  - THEN the write answers false and the end of the game still reads "won"
+  - test: tests/the-end-of-a-game.test.ts::The end of a game > the outcome of a game that has ended refuses every attempt to overwrite it
+- SC9 (P1): not-held (no held self-probe case)
+  - GIVEN the 5 clicks that win the top row for X
+  - WHEN the 5th click lands on the cell 0,2
+  - THEN the status line reads "X wins"
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+- SC10 (P4): not-held (no held self-probe case)
+  - GIVEN the finished board that X won with 5 marks
+  - WHEN the empty cell 2,2 is clicked
+  - THEN 5 marks still stand and the status line still reads "X wins"
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > clicking an empty cell after the game has ended places nothing and leaves the announcement
+- SC11 (P5): not-held (no held self-probe case)
+  - GIVEN the finished board that X won with 5 marks
+  - WHEN the pointer drags 200 px across the canvas and the wheel rolls -240
+  - THEN the camera has moved more than 1 unit, the view is nearer the board and the 3 raised cells still stand above the others
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the view still turns and zooms after the game has ended
+- SC12 (P3): not-held (no held self-probe case)
+  - GIVEN the 9 clicks that fill the board with no line of three
+  - WHEN the 9th click lands on the cell 2,2
+  - THEN the status line reads "Draw" and 0 cells stand above the others
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > filling the last cell with no line of three announces a draw and stands no row above the rest
+- SC13 (P5): not-held (no held self-probe case)
+  - GIVEN the finished board that X won, seen from 15 to 80 degrees above the board
+  - WHEN an empty cell such as 2,2 is clicked from that angle
+  - THEN what is seen at each of the 3 raised cells is part of the winning line and the words stay "X wins"
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the winning line is seen and the announcement stays, from every angle the view can be turned to
+- SC14 (P2): not-held (no held self-probe case)
+  - GIVEN the finished board that X won with its 3 cells across the top row
+  - WHEN the board is seen from the camera the page opens with
+  - THEN the 3 cells 0,0 0,1 0,2 and their marks stand above the other 6 and each is the nearest thing under its own point on the screen
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+- SC15 (P2): not-held (no held self-probe case)
+  - GIVEN the 5 clicks that win the top row for X
+  - WHEN the colour of each of the 9 cells is read
+  - THEN the 3 winning cells share one colour and none of the other 6 cells has it
+  - test: tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the three winning cells are shown in a colour no other cell of the board has
+
+## Questions for the owner
+
+- S16: Should the existing property be updated to record only the moves taken before the game ended, or should the end of a game be kept out of the rules the property states?
+  - existing behaviour: the existing property the board holds exactly the cells the accepted moves addressed, in turn, states that every distinct cell asked for is recorded; once a win or a draw ends the game that stops being true, so this existing case cannot stay as it is and keep passing
+  - status: decided at oracle
+
+## Observed side effects (git, BASE to HEAD)
+
+- A docs/the-end-of-a-game/DECISIONS.md (+20 -0 lines)
+- A docs/the-end-of-a-game/SUMMARY.md (+415 -0 lines)
+- A docs/the-end-of-a-game/TEST-COST.md (+130 -0 lines)
+- A docs/the-end-of-a-game/TRACE.md (+24 -0 lines)
+- M src/game/cell-position.ts (+13 -6 lines)
+- M src/game/game.ts (+48 -3 lines)
+- A src/game/winning-lines.ts (+49 -0 lines)
+- M src/scene/board.ts (+37 -0 lines)
+- M src/scene/placing-marks.ts (+10 -5 lines)
+- M src/scene/status-line.ts (+11 -2 lines)
+- M tests/marks-on-the-board.test.ts (+18 -178 lines)
+- M tests/page.test.ts (+2 -2 lines)
+- A tests/support/board-on-screen.ts (+165 -0 lines)
+- A tests/support/coordinates.ts (+4 -0 lines)
+- A tests/support/the-games-of-the-request.ts (+31 -0 lines)
+- A tests/support/the-rules-by-hand.ts (+88 -0 lines)
+- A tests/the-end-of-a-game-on-the-board.test.ts (+257 -0 lines)
+- A tests/the-end-of-a-game.test.ts (+337 -0 lines)
+- M tests/the-rules-of-a-move.test.ts (+7 -17 lines)
+
+## Commits (git log, BASE to HEAD)
+
+- fd4764b refactor: give the board on screen one test harness both suites can use
+- 6f64435 feat: end the game on three in a row or a full board
+- 1e9202d refactor: give a row and a column of the board one owner in the tests
+- aed6e66 refactor: build each winning line straight from the three indexes
+- 227fcde test: say what a draw and a game in progress name, not how the key is shaped
+- 0a90302 test: observe the colour that sets the three winning cells apart
+
+## Review
+
+- candidate frozen: commit:6f64435b5ae53b5a497c201c529ade94c72abb91 (recorded 2026-12-27T20:59:54+00:00)
+
+## 4. oracle: Frame the work and write the oracle (revision 3)
+
+- **request**:
+  - ~/.cache/nwave/nwstep-runs/tiktaktoe-t3/request.md
+- **promises**:
+  - P1: three marks of one player completing a row, a column or either diagonal end the game, and the status line announces that player as the winner, for example X wins.
+  - P2: the three cells of the winning line and the marks standing on them are shown apart from the rest of the board, so the line is obvious from the camera angle the page opens with.
+  - P3: nine marks with no three of one player in a line end the game in a draw, and the status line announces Draw.
+  - P4: once the game has ended, a click on the board places no mark and the announcement stays as it is.
+  - P5: once the game has ended a person can still turn and zoom the view, and the winning line is still seen from the angles the view reaches.
+  - P6: the end of the game is part of the immutable game value the pure rules module answers with, and no write into it is accepted.
+  - P7: a move asked of a game that has ended is refused and leaves the board, the turn and the end of the game exactly as they were.
+  - P8: a game with cells still open and no three of one player in a line is reported as neither won nor drawn.
+- **sentence_map**:
+  - S1 => not-testable: names the stack the repository is built with; it promises no outcome a person can observe.
+  - S2 => not-testable: states behaviour already delivered, which the existing suite states; no new case can first fail for it.
+  - S3 => not-testable: an instruction to the implementer, not an outcome of the running program.
+  - S4 => not-testable: a heading that opens the four bullets below it and carries no outcome of its own.
+  - S5 => P1,P2
+  - S6 => P3
+  - S7 => P4
+  - S8 => P5
+  - S9 => P6
+  - S10 => P6
+  - S11 => P1,P3,P7,P8
+  - S12 => not-testable: a rule about how the cases themselves are written, read in review, not observed by running them.
+  - S13 => not-testable: a heading that opens the constraints below it and carries no outcome of its own.
+  - S14 => not-testable: a standing gate command run against the committed tree, not a case that can first fail.
+  - S15 => not-testable: the four script names are read from package.json by the gate command, not by a case that can first fail.
+  - S16 => not-testable: the existing suite already states this behaviour and stays green; no new case can first fail for it.
+  - S17 => not-testable: the ignored paths are read from .gitignore and git status, not from a case that can first fail.
+  - S18 => not-testable: the type rules are checked by tsc --noEmit in the build, not by a case that can first fail.
+  - S19 => not-testable: a list of what must not be added; it is checked by reading the change, not by running a case.
+  - S20 => not-testable: a list of what must not be added; the absence of a backend is read from the change, not from a case.
+  - S21 => not-testable: a heading that opens the acceptance list below it and carries no outcome of its own.
+  - S22 => not-testable: a standing gate command run on a fresh clone, not a case that can first fail.
+  - S23 => not-testable: a manual step, starting the dev server and opening a browser, that no case performs.
+  - S24 => P1,P2
+  - S25 => P4
+  - S26 => P5
+  - S27 => P3
+- **scenarios**:
+  - SC1 | P1 | GIVEN X on 0,0 and 0,1 with O on 1,0 and 1,1 | WHEN X is placed on the cell 0,2 | THEN the game is won by "X" and names the cells 0,0 0,1 0,2
+  - SC2 | P1 | GIVEN X on 0,0 and 1,0 and 2,2 with O on 0,1 and 1,1 | WHEN O is placed on the cell 2,1 | THEN the game is won by "O" and names the cells 0,1 1,1 2,1
+  - SC3 | P1 | GIVEN X on 0,0 and 1,1 with O on 0,1 and 0,2 | WHEN X is placed on the cell 2,2 | THEN the game is won by "X" and names the cells 0,0 1,1 2,2
+  - SC4 | P1 | GIVEN X on 0,2 and 1,1 with O on 0,0 and 1,0 | WHEN X is placed on the cell 2,0 | THEN the game is won by "X" and names the cells 0,2 1,1 2,0
+  - SC5 | P3 | GIVEN 8 marks that make no line, X on 0,0 0,2 1,0 2,1 and O on 0,1 1,1 1,2 2,0 | WHEN X is placed on the last open cell 2,2 | THEN the game has ended in a draw, with 9 marks and no winner
+  - SC6 | P8 | GIVEN X on 0,0 and O on 1,1 with 7 cells still empty | WHEN the game is asked how it ended | THEN it answers "in progress", which is neither a winner nor a draw
+  - SC7 | P7 | GIVEN the game X won across the top row with 5 marks | WHEN a move is asked for the empty cell 2,2 | THEN it is refused with "the game has already ended" and the 5 marks and the turn are unchanged
+  - SC8 | P6 | GIVEN the game X won across the top row with 5 marks | WHEN a write of "draw" into the end of that game is attempted | THEN the write answers false and the end of the game still reads "won"
+  - SC9 | P1 | GIVEN the 5 clicks that win the top row for X | WHEN the 5th click lands on the cell 0,2 | THEN the status line reads "X wins"
+  - SC10 | P4 | GIVEN the finished board that X won with 5 marks | WHEN the empty cell 2,2 is clicked | THEN 5 marks still stand and the status line still reads "X wins"
+  - SC11 | P5 | GIVEN the finished board that X won with 5 marks | WHEN the pointer drags 200 px across the canvas and the wheel rolls -240 | THEN the camera has moved more than 1 unit, the view is nearer the board and the 3 raised cells still stand above the others
+  - SC12 | P3 | GIVEN the 9 clicks that fill the board with no line of three | WHEN the 9th click lands on the cell 2,2 | THEN the status line reads "Draw" and 0 cells stand above the others
+  - SC13 | P5 | GIVEN the finished board that X won, seen from 15 to 80 degrees above the board | WHEN an empty cell such as 2,2 is clicked from that angle | THEN what is seen at each of the 3 raised cells is part of the winning line and the words stay "X wins"
+  - SC14 | P2 | GIVEN the finished board that X won with its 3 cells across the top row | WHEN the board is seen from the camera the page opens with | THEN the 3 cells 0,0 0,1 0,2 and their marks stand above the other 6 and each is the nearest thing under its own point on the screen
+  - SC15 | P2 | GIVEN the 5 clicks that win the top row for X | WHEN the colour of each of the 9 cells is read | THEN the 3 winning cells share one colour and none of the other 6 cells has it
+- **conflicts**:
+  - S1 | NONE | checked package.json, the vite build and the vitest run: the stack the sentence names is the one the repository uses
+  - S2 | NONE | read placing-marks.ts and board-controls.ts: clicks place alternating marks and the controls turn and zoom, as the sentence says
+  - S3 | NONE | every file under src and tests was read before any of them was changed, which is what the sentence asks for
+  - S4 | NONE | nothing in the repository ends a game today, so adding an end contradicts no behaviour that is already there
+  - S5 | NONE | read status-line.ts: the words of the status line have one owner today, which answers only whose turn it is, so announcing a winner extends it and contradicts nothing
+  - S6 | NONE | read game.ts: a full board is accepted today with no end of any kind, so a draw adds behaviour and removes none
+  - S7 | NONE | read placeMark and the click handler: a click is refused today only on an occupied cell, so refusing every click after the end adds a rule
+  - S8 | NONE | read board-controls.ts: the orbit controls are wired to the canvas and never ask the game, so the end of a game cannot stop them
+  - S9 | NONE | read src/game and its purity case: the module imports only its own files, so the outcome rules can live there and keep that case green
+  - S10 | NONE | read createGame and placeMark: every value they answer with is frozen already, so an immutable end follows the same pattern
+  - S11 | NONE | read the existing rules cases: not one of the six the sentence asks for exists yet, so none of them is contradicted
+  - S12 | NONE | read the existing cases: they build their data with factory functions and use no let or beforeEach, so the sentence matches the style in place
+  - S13 | NONE | a heading with no behaviour of its own; the constraints below it were checked one by one
+  - S14 | NONE | ran npm ci, npm run build and npm test in this worktree before changing anything: all three pass
+  - S15 | NONE | read package.json: dev, build, preview and test are as the sentence states, and test is vitest run, a single non-watch run
+  - S16 | CONFLICT | the existing property the board holds exactly the cells the accepted moves addressed, in turn, states that every distinct cell asked for is recorded; once a win or a draw ends the game that stops being true, so this existing case cannot stay as it is and keep passing | Should the existing property be updated to record only the moves taken before the game ended, or should the end of a game be kept out of the rules the property states?
+  - S17 | NONE | read .gitignore and ran git status: node_modules and dist are ignored and none of their files is committed
+  - S18 | NONE | read tsconfig.json: strict and noUncheckedIndexedAccess are on, and the sources hold no any and no type assertion
+  - S19 | NONE | searched the repository: no restart control, AI opponent, online play, persistence, sound, score or i18n is there to collide with
+  - S20 | NONE | read main.ts and the scene modules: nothing reaches the network and there is no backend in the repository to keep
+  - S21 | NONE | a heading with no behaviour of its own; the acceptance items below it were checked one by one
+  - S22 | NONE | the same three commands were run in this worktree and pass; a fresh clone adds only the install step the sentence names
+  - S23 | NONE | read package.json: npm run dev starts vite, which prints the URL the sentence speaks of
+  - S24 | NONE | played the five moves of the sentence against the rules as they stand: all five are accepted, so the win the sentence describes is reachable
+  - S25 | NONE | read the click handler: a click on an empty cell places a mark today, which is exactly what the sentence asks to stop after the end
+  - S26 | NONE | read board-controls.ts and the gesture handling: the drag belongs to the controls, which never ask the game, so turning the view keeps working
+  - S27 | NONE | played the nine moves of the sentence against the rules as they stand: all nine are accepted and no line is made, so the draw is reachable
+- **decisions**:
+  - S16: the existing property is updated to the new truth and keeps its law: it now expects the board to hold exactly the moves taken while the game was still in progress, computed by a reference model written from the request. The assertion is not weakened: it still names every cell, the turn and the order, and it now also states where the game stops accepting moves. The request's own sentences outrank keeping an obsolete law.
+  - DEC1: the end of the game is a tagged union inside the game value, in progress, won with the player and the three cells, or draw; a draw that names a winner, or a win without its line, cannot be built, and the view gets the three cells it must show apart without working them out again.
+  - DEC2: the eight lines of the board get their own owner, src/game/winning-lines.ts, built from the same cell positions the board is built from, so the three by three size still has exactly one owner.
+  - DEC3: the words of the status line keep one owner; the function is renamed to statusSentence and answers for every state of the game, X to move, X wins, Draw. The one existing case that imports it by name is updated to that name with its assertion untouched.
+  - DEC4: a move asked of a game that has ended is refused with the reason the game has already ended, beside the reason for an occupied cell, and the refused move carries the unchanged game, exactly as the existing contract does.
+  - DEC5: the turn still passes to the other player when the winning mark is placed; the end of the game, not the turn, says that no move follows, so the existing parity law keeps holding unchanged.
+  - DEC6: the winning line is shown by standing its three cells, and the marks on them, above the rest of the board, and by giving those three cells their own material; the height is asserted on its own, so a person who cannot tell the colours apart sees the line too, and since this round a separate case also reads the colour, so the second cue cannot be dropped unnoticed.
+  - DEC7: no formal model, Quint or TLA+, is written: the change is one pure value transition per click over nine cells, with no protocol, no concurrency, no persistence and no crash behaviour for a bounded model to explore, and the generated properties replay whole play orders.
+  - DEC8: Jev was asked the five open choices of this step, how to show the winning line, who owns the words of the status line, the shape of the end of the game, whether a formal model pays and who owns the eight lines; the client exited 3 because TYPESAFE_API_KEY is not set in this process, so all five were decided locally. typesafe: unavailable: TYPESAFE_API_KEY is not set in this process.
+  - DEC9: the harness that builds a board on screen moved to tests/support/board-on-screen.ts in a commit of its own before any new case was written, so the new cases and the existing ones share one harness; no case was touched and the suite stayed green.
+  - DEC10: the reference the properties compare against, tests/support/the-rules-by-hand.ts, writes the eight lines down and replays the moves by hand; it is written from the request, not from the production code, and both the new outcome property and the updated existing property use that one reference.
+  - DEC11: the RED runs against the installed packages of the working tree through a node_modules symlink in the pre-feature tree, because that tree carries a manifest but no installed packages and a full install per run would cost minutes.
+  - DEC12: the move orders the request names, the five that win the top row for X and the nine that fill the board with no line, have one owner, tests/support/the-games-of-the-request.ts, so the rules cases and the board cases play the same games and cannot drift apart.
+  - DEC13: note N1 of the queue review is accepted: a row and a column of the board, Coordinates, is declared once in tests/support/coordinates.ts and imported by the screen harness, the hand-written rules reference and every case, so the screen harness no longer takes a type from the rules reference.
+  - DEC14: note N3 of the queue review is accepted: a winning line is built directly as three rows against three columns from the three indexes the grid owns, instead of filtering every cell and guarding four times against undefined; a cell position now has one total constructor, cellPosition, which the partial one, cellPositionAt, also uses.
+  - DEC15: note N2 of the queue review is accepted by adding a case rather than by stating a limit: the recolour of the three winning cells was production behaviour no case observed. A case of its own now reads the colours of the nine cells; the lift is still asserted separately, so no case about seeing the line depends on colour. Probe: removing the recolour in a disposable copy fails that one case and nothing else, 1 failed and 50 passed.
+  - DEC16: note N4 of the queue review is accepted: a draw and a game in progress are now asserted by what they name, no player and no winning line, instead of by the key list of the outcome. Probe: a draw made to carry the last player fails exactly one case.
+- **mapping**:
+  - P1 => tests/the-end-of-a-game.test.ts::The end of a game > three marks across a row end the game and name the player who made them
+  - P2 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+  - P3 => tests/the-end-of-a-game.test.ts::The end of a game > nine marks with no line of three end the game in a draw
+  - P4 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > clicking an empty cell after the game has ended places nothing and leaves the announcement
+  - P5 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the view still turns and zooms after the game has ended
+  - P6 => tests/the-end-of-a-game.test.ts::The end of a game > the outcome of a game that has ended refuses every attempt to overwrite it
+  - P7 => tests/the-end-of-a-game.test.ts::The end of a game > a move asked of a game that has ended leaves the board and the turn as they were
+  - P8 => tests/the-end-of-a-game.test.ts::The end of a game > a board with cells still open and no line of three has ended in neither
+- **covers_scenarios**:
+  - SC1 => tests/the-end-of-a-game.test.ts::The end of a game > three marks across a row end the game and name the player who made them
+  - SC2 => tests/the-end-of-a-game.test.ts::The end of a game > three marks down a column end the game and name the player who made them
+  - SC3 => tests/the-end-of-a-game.test.ts::The end of a game > three marks along the diagonal from the top left corner end the game
+  - SC4 => tests/the-end-of-a-game.test.ts::The end of a game > three marks along the diagonal from the top right corner end the game
+  - SC5 => tests/the-end-of-a-game.test.ts::The end of a game > nine marks with no line of three end the game in a draw
+  - SC6 => tests/the-end-of-a-game.test.ts::The end of a game > a board with cells still open and no line of three has ended in neither
+  - SC7 => tests/the-end-of-a-game.test.ts::The end of a game > a move asked of a game that has ended leaves the board and the turn as they were
+  - SC8 => tests/the-end-of-a-game.test.ts::The end of a game > the outcome of a game that has ended refuses every attempt to overwrite it
+  - SC9 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+  - SC10 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > clicking an empty cell after the game has ended places nothing and leaves the announcement
+  - SC11 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the view still turns and zooms after the game has ended
+  - SC12 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > filling the last cell with no line of three announces a draw and stands no row above the rest
+  - SC13 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the winning line is seen and the announcement stays, from every angle the view can be turned to
+  - SC14 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+  - SC15 => tests/the-end-of-a-game-on-the-board.test.ts::The end of a game on the board > the three winning cells are shown in a colour no other cell of the board has
+- **interfaces**:
+  - I1: placeMark({game, at}) of the pure rules module, the move a player asks for
+  - I2: createGame() of the pure rules module, the value a game starts from
+  - I3: statusSentence({game}), the words the status line shows for a game
+  - I4: a pointer click on the canvas over the board, the only way a person plays
+- **matrix**:
+  - I1.empty => a move asked of a new game whose 9 cells are empty => the mark is placed and the game is still in progress
+  - I1.unknown => a cell outside the grid, row 3 column 0 => no such cell can be addressed, so no such move can be built
+  - I1.malformed => n/a: a move takes a built cell position and a game value; no text or parsed input reaches it
+  - I1.dependency-gone => n/a: the rules module brings in only its own files, so it has no dependency that can be gone at run time
+  - I1.repeated => the winning move asked a second time => refused with the game has already ended, and the game value is identical
+  - I1.concurrent => n/a: the rules are pure values called from one browser event at a time; there is no shared mutable state to race
+  - I1.crash => n/a: the rules write nothing; a stop between two moves loses the game in memory and the page opens a new one
+  - I2.empty => createGame() called with no argument => 9 empty cells, X to move, the game in progress
+  - I2.unknown => n/a: createGame takes no input, so no unknown value can reach it
+  - I2.malformed => n/a: createGame takes no input, so there is nothing that can be malformed
+  - I2.dependency-gone => n/a: it brings in only its own files and has no run-time dependency to lose
+  - I2.repeated => createGame() called twice => two equal values, neither sharing a cell the other can write
+  - I2.concurrent => n/a: pure construction with no shared state between callers
+  - I2.crash => n/a: nothing is written, so there is nothing to recover after a stop
+  - I3.empty => the words for a new game of 9 empty cells => X to move
+  - I3.unknown => n/a: the words are chosen by the tagged end of the game, which has exactly 3 named cases the compiler checks
+  - I3.malformed => n/a: it takes a game value the rules built; no text is parsed
+  - I3.dependency-gone => n/a: it brings in only the game type and has no run-time dependency
+  - I3.repeated => the words asked twice for the same finished game => the same sentence X wins both times
+  - I3.concurrent => n/a: a pure function of its argument with no state of its own
+  - I3.crash => n/a: it writes nothing, so there is nothing to recover
+  - I4.empty => a click on the background away from the board, at 5,5 => nothing is placed and the words stay as they were
+  - I4.unknown => a click that meets a mark standing on a cell => resolved to the cell that mark stands on and refused, 0 marks added
+  - I4.malformed => a press of a button that is not the primary one => no gesture starts and 0 marks are placed
+  - I4.dependency-gone => n/a: the canvas and the 3D library load with the page; without a WebGL context the page shows its refusal and no click reaches the board
+  - I4.repeated => a second click on the same cell after the game ended => the 5 marks still stand and the announcement stays
+  - I4.concurrent => n/a: the browser delivers pointer events to the one handler one at a time; no second thread touches the board
+  - I4.crash => n/a: a reload opens a new game in memory; nothing is kept that could be half written
+- **laws**:
+  - LAW1 | a game that has ended is unchanged by every further move asked of it | generator=a_finished_game_never_changes_again | observation=after any further moves the board, the player to move and the end of the game are byte for byte the game that was finished, and every attempt is refused | mutant=placeMark stops asking whether the game ended, so a mark lands on an empty cell after the win
+    - LAW1: could-not-verify: no tool can check, in any language, that the generator 'a_finished_game_never_changes_again' generates inputs; the law is recorded as stated, and the review judges it
+  - LAW2 | the end a game reports is the one the eight lines of the board say it is, for any order of play | generator=the_outcome_is_the_one_the_eight_lines_say | observation=for every prefix of a shuffled play order the reported end, the winner, the three cells and the player to move are the ones the reference model worked out by hand | mutant=only the rows and the columns are read, so a win on a diagonal is never reported
+    - LAW2: could-not-verify: no tool can check, in any language, that the generator 'the_outcome_is_the_one_the_eight_lines_say' generates inputs; the law is recorded as stated, and the review judges it
+  - LAW3 | a game that has not ended accepts a mark in any cell that is still open | generator=a_game_still_in_progress_accepts_any_open_cell | observation=every open cell of an unfinished game answers with a placed move and one more mark on the board | mutant=the game is declared over as soon as 5 marks stand
+    - LAW3: could-not-verify: no tool can check, in any language, that the generator 'a_game_still_in_progress_accepts_any_open_cell' generates inputs; the law is recorded as stated, and the review judges it
+  - LAW4 | the winning line is seen and the words stay, whatever angle the view is turned to and whatever is clicked | generator=the_raised_line_and_the_words_stay_from_every_angle | observation=from 15 to 80 degrees above the board, at any azimuth, what is nearest under each of the 3 raised cells belongs to the winning line, the words still read X wins and a click on an open cell adds no mark | mutant=the line is raised when the mark is placed and put back on the next pointer event
+    - LAW4: could-not-verify: no tool can check, in any language, that the generator 'the_raised_line_and_the_words_stay_from_every_angle' generates inputs; the law is recorded as stated, and the review judges it
+- **messages**:
+  - MSG1 | a move asked for any cell of a game that has ended | the move is refused and carries the reason the game has already ended | the final position and its announcement are what the person is looking at, so nothing may be added to them | open the page again to play a new game; a restart control is the next ticket | test=a_move_after_the_end_leaves_the_game_as_it_was
+- **tests**:
+  - tests/the-end-of-a-game.test.ts
+  - tests/the-end-of-a-game-on-the-board.test.ts
+  - tests/the-rules-of-a-move.test.ts
+  - tests/page.test.ts
+  - tests/marks-on-the-board.test.ts
+  - tests/support/board-on-screen.ts
+  - tests/support/the-rules-by-hand.ts
+  - tests/support/the-games-of-the-request.ts
+  - tests/support/coordinates.ts
+- **red**: `node_modules/.bin/vitest run --reporter=junit --outputFile=reports/junit.xml` exited 1 in 0.838s
+  - failing on the pre-feature tree (14): The end of a game > three marks across a row end the game and name the player who made them, The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board, The end of a game > nine marks with no line of three end the game in a draw, The end of a game on the board > clicking an empty cell after the game has ended places nothing and leaves the announcement, The end of a game on the board > the view still turns and zooms after the game has ended, The end of a game > the outcome of a game that has ended refuses every attempt to overwrite it, The end of a game > a move asked of a game that has ended leaves the board and the turn as they were, The end of a game > a board with cells still open and no line of three has ended in neither, The end of a game > three marks down a column end the game and name the player who made them, The end of a game > three marks along the diagonal from the top left corner end the game, The end of a game > three marks along the diagonal from the top right corner end the game, The end of a game on the board > filling the last cell with no line of three announces a draw and stands no row above the rest, The end of a game on the board > the winning line is seen and the announcement stays, from every angle the view can be turned to, The end of a game on the board > the three winning cells are shown in a colour no other cell of the board has
+  - tests (read from the run): 0 errors, 18 failures, 33 passed, 0 skipped, 51 tests in 0.32s
+  - slowest: 0.03s call The rules of a move > the first mark placed on the board is an X
+  - slowest: 0.03s call Board on screen > the whole board is inside the view at the opening camera position
+  - slowest: 0.03s call Board on screen > the board is nine separated cells in a flat three by three grid
+  - slowest: 0.03s call Marks on the board > a click that meets a mark already standing changes nothing, from every angle the view can be turned to
+  - slowest: 0.02s call The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+  - slowest: 0.02s call Marks on the board > clicking an empty cell stands a mark on that cell and asks O to move
+  - slowest: 0.01s call The end of a game > three marks across a row end the game and name the player who made them
+  - slowest: 0.01s call The rules of a move > a sequence of moves leaves every game it was given untouched
+  - slowest: 0.01s call New game > a new game starts with nine empty cells
+  - slowest: 0.01s call The end of a game on the board > the winning line is seen and the announcement stays, from every angle the view can be turned to
+  ```text
+  JUNIT report written to ~/.cache/nwave/nwstep-runs/tiktaktoe-t3/red-tree/reports/junit.xml
+  ```
+- **results**:
+  - reports/junit.xml
+
+## 6. craft: Craft the change (revision 3)
+
+- **green**: `node_modules/.bin/vitest run --reporter=junit --outputFile=reports/junit.xml` exited 0 in 0.752s
+  - tests (read from the run): 0 errors, 0 failures, 51 passed, 0 skipped, 51 tests in 0.27s
+  - slowest: 0.03s call Marks on the board > a click that meets a mark already standing changes nothing, from every angle the view can be turned to
+  - slowest: 0.02s call The end of a game on the board > the winning line is seen and the announcement stays, from every angle the view can be turned to
+  - slowest: 0.02s call New game > a new game starts with nine empty cells
+  - slowest: 0.02s call Board on screen > the board is nine separated cells in a flat three by three grid
+  - slowest: 0.02s call The end of a game > three marks across a row end the game and name the player who made them
+  - slowest: 0.01s call The end of a game on the board > completing the top row announces that X wins and stands that row above the rest of the board
+  - slowest: 0.01s call The rules of a move > a sequence of moves leaves every game it was given untouched
+  - slowest: 0.01s call The end of a game > a game that has not ended accepts a mark in any cell that is still open
+  - slowest: 0.01s call New game > the cells of a new game refuse every attempt to overwrite them
+  - slowest: 0.01s call Opening page > the page shows the status line X to move
+  ```text
+  JUNIT report written to ~/.cache/nwave/queue/tiktaktoe/t3/reports/junit.xml
+  ```
+- **results**:
+  - reports/junit.xml
+- **scorecard**: `node_modules/.bin/tsc --noEmit` exited 0 in 0.102s
+- **typesafe**: unavailable: TYPESAFE_API_KEY is not set in this process. The client exited 3 twice: on the five open choices of the delivery, recorded in the oracle decisions, and again on the two open choices of this correction round, who should own the Coordinates type of the test support and whether the recolour of the winning cells should be asserted or declared a limit. All seven were decided locally.
+
+## 7. selfreview: Self-review (revision 1)
+
+- **answers**:
+  - D1: pass - the end of the game is where DEC1 to DEC3 put it: a frozen tagged union in src/game/game.ts:13, the eight lines in src/game/winning-lines.ts, the words in src/scene/status-line.ts, and the scene only reads them; DEC14 of this round keeps that shape and only changes how a line is built.
+  - D2: fixed: a row and a column of the board was declared twice in the test support, in board-on-screen.ts and in the-rules-by-hand.ts; it now has one owner, tests/support/coordinates.ts:1, which both of them and every case import. The eight lines, the move orders of the request and the words of the status line each still have exactly one owner.
+  - D3: pass - src/game brings in only its own files and no DOM or three.js; tests/game-rules-are-pure.test.ts walks src/game recursively, so winning-lines.ts and the new cellPosition export are covered by it; the scene depends on the rules and never the other way round.
+  - D4: fixed: src/game/cell-position.ts:3 gives the grid a typed triple of indexes and src/game/cell-position.ts:19 a total constructor, so src/game/winning-lines.ts:6 builds a line of exactly three positions with no filter and no undefined to guard against; a draw that names a winner or a win without its line still cannot be built, src/game/game.ts:13.
+  - D5: pass - the units of the change stay small and each names one idea: src/game/winning-lines.ts:6 theLineThrough is five lines, beside theSameThreeTimes, inOrder and inReverse; no unit of the change exceeds eight lines, none takes a flag and none reads another unit's data to decide. The paradigm here is functions over frozen values, not classes, so the calisthenics rules are read as the functional smell classes.
+  - D6: n/a: no pattern was introduced and none was needed; the change is pure functions over frozen values with one caller each, where a pattern would add indirection without a second caller to justify it.
+  - D7: pass - the names are the words of the request and of a player: the end of a game, the winning line, X wins, Draw, a move refused because the game has already ended; the rules module is the model and the scene is its adapter.
+  - D8: pass - three.js and the DOM appear only under src/scene and in the test support; the rules module holds no infrastructure, which the purity case states by walking every file under src/game.
+  - D9: pass - every case reads only what a person can reach: createGame, placeMark, statusSentence, pointer events on the canvas and the objects of the scene. The case added this round, tests/the-end-of-a-game-on-the-board.test.ts:143, plays the five real clicks and then reads the colour of the nine cells through the scene; it names no production constant and no colour value.
+  - D10: pass - every case is a sentence a person can check, for example the three winning cells are shown in a colour no other cell of the board has; no case is named after a function or a file.
+  - D11: fixed: the helpers have one owner each after this round: the board on screen, the coordinates, the games the request names and the rules written by hand. The new case uses theColoursOf, tests/the-end-of-a-game-on-the-board.test.ts:90, instead of repeating the material walk.
+  - D12: pass - the four laws are generated properties, among them tests/the-end-of-a-game.test.ts:260, which compares the reported end of a game against a reference that writes the eight lines down by hand, over generated play orders; this round changed no behaviour a law states, so no law was added or weakened.
+  - D13: pass - measured, not guessed: the two files were run nine times in a row, all green, 17 cases, 73.2 ms median and 78.7 ms slowest for the sum of the per-case times; two cases are over the 10 ms unit budget and both are integration cases, named with their reason in docs/the-end-of-a-game/TEST-COST.md.
+  - D14: fixed: the only duplication left by the first round, the two declarations of a row and a column, is gone; the cases share one harness, one set of games from the request and one reference model, and the new colour case repeats nothing an existing case already states.
+  - D15: pass - every refusal the change adds says what, why and how: src/game/game.ts:100 refuses a move with the reason the game has already ended, which the words on the screen then carry, and tests/support/board-on-screen.ts:76 tells a reader which row and column the board does not draw and what to ask for instead; the message of a refusal is read by MSG1 of the oracle record.
+  - D16: pass - DEC7 holds and was re-checked this round: the behaviour is one pure value transition per click over nine cells, with no protocol, no concurrency, no persistence and no crash path for a bounded model to explore, so no Quint or TLA+ model is written; the generated laws replay whole play orders instead.
+  - D17: fixed: the documents were made true again. DEC6 said the cases read the height and never a colour, which stopped being true when the colour case was added, so the oracle was recorded again at revision 3 with DEC6 corrected and DEC13 to DEC16 added; docs/the-end-of-a-game/TEST-COST.md was re-measured for 51 cases and 17 in the new files, and its probe section now lists the five mutants that were re-injected by hand.
+- **independent_review**:
+  - REV1 | reviewer=queue-reviewer | findings=Accepted on a fresh clone of commit 6f64435b: npm ci, npm run build and npm test all exit 0, every promise of the request observed by an executable check, the existing cases not weakened, and six mutation probes all failed the suite. Four non-blocking notes: N1 the type for a row and a column is declared in two support modules, which breaks one owner per fact; N2 the recolour of the winning cells is production behaviour no assertion observes; N3 theLineOf builds a triple by filtering every cell and guarding four times against undefined; N4 two cases assert the key list of the outcome instead of what it means. Limits the reviewer stated: Jev was unavailable to it, and it did not re-measure the per-case medians. | resolution=All four notes are corrected, each in its own commit, with the suite green after each: N1 the type has one owner, tests/support/coordinates.ts; N3 a line is built directly from the three indexes the grid owns and a cell position has one total constructor; N2 a case of its own now reads the colour of the nine cells, and removing the recolour fails that case alone; N4 a draw and a game in progress are asserted by what they name, no player and no winning line. The per-case medians the reviewer left unmeasured were measured again over nine green runs and written into TEST-COST.md, and DEC6, which the colour case made false, was recorded again in oracle revision 3.
+
+## 8. handoff: Hand off (revision 1)
+
+- **summary** (sentences the diff backs):
+  - A game of 3D tic-tac-toe now ends.
+  - Three marks of one player in a row, a column or either diagonal end it; the status line reads X wins and the three winning cells and the marks on them stand above the rest of the board and take a colour no other cell has.
+  - Nine marks with no line end it in a draw and the status line reads Draw.
+  - After the end a click places nothing and the words stay, while the view still turns and zooms.
+  - The end of the game is part of the frozen value the pure rules module answers with: a tagged union that cannot name a winner without its line or a draw with a player, and a move asked of a finished game is refused with the reason the game has already ended.
+  - This round also corrected the four notes of the independent review, each in its own commit: a row and a column of the board now has one owner in the test support, a winning line is built directly from the three indexes the grid owns, the colour of the winning cells is read by a case of its own, and a draw and a game in progress are asserted by what they name instead of by the key list of the outcome.
+  - The documents were made true again after that: the oracle was recorded a third time with the corrected decision about the colour, and the test cost receipt was measured again over nine green runs.
+- **not_verified**:
+  - Nothing was opened in a real browser and no real WebGL frame was drawn: the acceptance steps that need npm run dev and a pair of eyes were not performed in this session. What a person would see is checked as geometry and visibility in jsdom.
+  - That the raised and recoloured line is obvious to a person with a colour vision deficiency, on a particular screen or at a particular contrast, is not measured; the cases state only that the three cells stand 0.45 above the rest, are the nearest objects under their own screen points, and share a colour the other six do not have.
+  - Nothing is stated below 15 degrees of elevation: the generated views draw 15 to 80 degrees above the board, and seen edge-on the board is not promised to be readable.
+  - Jev answered nothing in this run: the client exited 3 because TYPESAFE_API_KEY is not set in this process, so the open choices of the delivery and of this correction round were all decided locally.
+  - The queue reviewer who accepted the candidate did not re-measure the per-case medians of the first round; the numbers now in the receipt were measured again by the executor of this round, not by an independent reader.
+  - No restart control and no new game exist, by the request; after a game ends the only way to play again is to open the page again.
+- **pre-review receipt** (run by the tool when this record was written):
+  - candidate: commit 0a90302daf335cef19d5316c41f8ef4810391132 with uncommitted changes
+  - no checks declared
+
+## Not backed by the diff
+
+- none: every checked sentence names a test or a file of the change

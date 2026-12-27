@@ -23,11 +23,11 @@ Set these as environment variables.
 | Name | Default | Meaning |
 |---|---|---|
 | `CHECK` | required | Command that must succeed in each ticket's worktree |
-| `BUDGET` | `50` | US dollars for the whole run |
+| `BUDGET` | `20` | US dollars for the whole run |
 | `SESSION_BUDGET` | `10` | US dollars for one session, or less when less is left |
-| `ROUNDS` | `4` | Builder turns before a ticket is blocked |
+| `ROUNDS` | `3` | Attempts before a ticket is blocked |
 | `MAX_TICKETS` | `8` | Largest plan that is accepted |
-| `CRAFTER` | `nw-software-crafter` | Builder agent. Use `nw-functional-software-crafter` for functional code |
+| `MODEL` | `haiku` | Model for each ticket and the agents it starts. The planner uses nWave's own setting |
 | `BASE` | `main` | Branch the work starts from |
 | `SCHEMA` | `dynamic-v12` | `nwstep` schema for new tickets |
 
@@ -38,7 +38,7 @@ The script adds up the cost that each session reports. If a session reports none
 The script refuses a plan unless:
 
 - it has between 1 and `MAX_TICKETS` tickets
-- each id uses lower-case letters, digits and hyphens, and was not used before
+- each id uses letters, digits and hyphens, and was not used before (the script changes capitals and spaces itself)
 - each ticket depends only on tickets listed before it
 
 The planner gets one more attempt with the reasons. If that fails too, nothing is built.
@@ -47,13 +47,11 @@ Sizes are `S` and `M`, which set the nWave steps that are due. The planner must 
 
 ## Gates
 
-They run in this order after each builder session. The first refusal goes back to the builder.
+They run in this order after each session. The first refusal goes back to the next attempt.
 
 1. **Committed.** The worktree has no uncommitted changes.
-2. **Recorded.** `nwstep` has a record of the implementation step, which it accepts only with the evidence it asks for.
+2. **Handed off.** `nwstep` has a recorded handoff and no stale step. It accepts a step only with the evidence it asks for.
 3. **Check.** `CHECK` exits with 0.
-4. **Review.** A separate `nw-software-crafter-reviewer` session accepts the commit.
-5. **Handed off.** `nwstep` has a handoff and no stale step. The script then records the verdict. `nwstep` refuses it if the code changed during the review.
 
 Accepted work lands on `queue` as a fast-forward only.
 
@@ -64,7 +62,8 @@ Accepted work lands on `queue` as a fast-forward only.
 | `.queue/REPORT.md` | What to verify and how to accept or reject it |
 | `.queue/plan.json` | The planner's answer |
 | `.queue/todo`, `doing`, `done`, `blocked` | One file per ticket; the folder is its state |
-| `.queue/logs/<id>.log` | Rounds, refusals and reviews of a ticket |
+| `.queue/logs/<id>.log` | Attempts and refusals of a ticket |
+| `.queue/logs/replies.jsonl` | Every raw session reply, with cost and duration |
 | `.queue/archive` | Plans, reports and tickets of earlier runs |
 | `~/.cache/nwave/queue/<repo>/<id>` | Worktree of a ticket, on branch `q/<id>` |
 | `~/.cache/nwave/nwstep-runs/<repo>-<id>` | nWave record of a ticket |
@@ -96,7 +95,9 @@ git branch -f queue main
 
 ## Limits
 
-- The complete flow has not been proven with real sessions. The automated tests replace `claude` and `nwstep` with fakes.
+- There has been one real run, and only its last ticket used the current version. The automated tests replace `claude` and `nwstep` with fakes.
+- The script cannot prove that the review inside a ticket was independent. Read the `docs` folder that nWave adds for each ticket.
+- The model setting reaches nWave's agents through an instruction. Check `modelUsage` in `replies.jsonl` if the cost looks too high.
 - Nobody checks the plan before it is built. Read the assumptions in the report.
 - nWave's separate EXAMINE step is not run. Your verification takes its place.
 - There is no time limit for a session or for `CHECK`. Only the budget stops a session.

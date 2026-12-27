@@ -10,11 +10,17 @@ flowchart LR
   result --> verify([You verify])
 ```
 
-No agent is in charge. Models write the plan, build tickets and review them. A bash script decides what runs next, what counts as done and when to stop.
+No agent is in charge of the queue. One session writes the plan. Then each ticket gets one session of nWave's dynamic mode (`/nw-dynamic auto`) on Claude Haiku. A bash script decides what runs next, what counts as done and when to stop.
 
-The agents and the delivery steps inside each ticket come from [nWave](https://nwave.ai). The queue idea comes from Ian Johnson's article [Your queue is your agentic SDLC](https://blog.tacoda.dev/your-queue-is-your-agentic-sdlc-2a89b2aa5332). [docs/concept.md](docs/concept.md) explains both and where this project differs.
+The agents and the delivery steps come from [nWave](https://nwave.ai). The queue idea comes from Ian Johnson's article [Your queue is your agentic SDLC](https://blog.tacoda.dev/your-queue-is-your-agentic-sdlc-2a89b2aa5332). [docs/concept.md](docs/concept.md) explains both and where this project differs.
 
-> **Status: experimental.** The tests cover the script with fake agent sessions. The full flow has not yet been proven with real ones. Start with something small and a low budget.
+## Example
+
+[examples/tiktaktoe](examples/tiktaktoe) was built from the sentence "create a 3d web tiktaktoe". Its page shows the plan, the report, the real cost and what went wrong.
+
+![3D tic-tac-toe built by the queue](examples/tiktaktoe/run/x-wins.jpg)
+
+> **Status: experimental.** The example is the only real run so far, and only its last ticket used the current, simpler version. Start with something small and a low budget.
 
 ## What you need
 
@@ -30,10 +36,10 @@ The agents and the delivery steps inside each ticket come from [nWave](https://n
 2. Describe what you want:
 
    ```bash
-   CHECK="npm ci && npm test" BUDGET=20 ./queue.sh "Let users export their data as CSV"
+   CHECK="npm ci && npm test" ./queue.sh "Let users export their data as CSV"
    ```
 
-   For a longer description, use a file: `./queue.sh "$(cat examples/greeter.md)"`.
+   For a longer description, use a file: `./queue.sh "$(cat description.md)"`.
    `CHECK` runs in a fresh git worktree, so include the install step.
 
 3. When it finishes, open `.queue/REPORT.md`. It lists what to verify, what the planner assumed, and the commands to accept or reject the work.
@@ -47,16 +53,17 @@ If a run stops early, continue it with the same command and no description.
 | What you want | You |
 | Which tickets, in which order | Planner session, checked by the script |
 | What runs next | Script |
-| How to build a ticket | Builder session, which records its decisions |
-| Whether a ticket is done | Script: nWave record, `CHECK` and a separate reviewer session |
+| How to build a ticket | nWave session, which records its decisions |
+| Whether a ticket is done | Script: committed work, nWave handoff and `CHECK` |
 | Whether the result is good | You |
 
 Accepted tickets collect on a local `queue` branch. The script never pushes and never writes to `main`. Sessions are told not to push or merge either, but that is an instruction and not a technical block.
 
 ## Before you leave it running
 
-- **Cost.** `BUDGET` limits the whole run, $50 by default. The script stops when it is spent, and you can continue with a larger one. The real cost can end slightly above the limit, because a session can overshoot its own cap.
-- **Permissions.** Sessions use Claude Code's auto mode. Requests that would normally ask you are denied. This is not a sandbox: all sessions run as your user.
+- **Cost.** `BUDGET` limits the whole run, $20 by default. The script stops when it is spent, and you can continue with a larger one. The real cost can end slightly above the limit, because a session can overshoot its own cap.
+- **Review.** nWave asks for an independent review inside each ticket, but the script cannot prove that it happened. Your verification matters.
+- **Permissions.** Sessions use Claude Code's auto mode. Requests that would normally ask you are denied. Sessions do not load your own MCP servers. All sessions run as your user.
 - **Data.** nWave can send questions about your work to its remote Jev service, and allows this by default when a key is set. To refuse, commit `{"jev": "unauthorized"}` in `.nwave/config.json`.
 
 ## Documentation
